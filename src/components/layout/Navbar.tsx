@@ -9,7 +9,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useUser, useAuth } from "@/firebase"
@@ -50,18 +49,21 @@ export function Navbar() {
               </DropdownMenuTrigger>
               <DropdownMenuContent className="glass-morphism border-white/10">
                 <DropdownMenuItem asChild>
-                  <a href="https://amazon.in" target="_blank" className="flex items-center gap-2">
-                    Amazon <ExternalLink className="w-3 h-3" />
+                  <a href="https://amazon.in" target="_blank" className="flex items-center gap-3">
+                    <div className="w-5 h-5 rounded bg-[#FF9900] flex items-center justify-center text-[10px] font-bold text-white">A</div>
+                    Amazon <ExternalLink className="w-3 h-3 ml-auto opacity-50" />
                   </a>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <a href="https://flipkart.com" target="_blank" className="flex items-center gap-2">
-                    Flipkart <ExternalLink className="w-3 h-3" />
+                  <a href="https://flipkart.com" target="_blank" className="flex items-center gap-3">
+                    <div className="w-5 h-5 rounded bg-[#2874F0] flex items-center justify-center text-[10px] font-bold text-white">F</div>
+                    Flipkart <ExternalLink className="w-3 h-3 ml-auto opacity-50" />
                   </a>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <a href="https://meesho.com" target="_blank" className="flex items-center gap-2">
-                    Meesho <ExternalLink className="w-3 h-3" />
+                  <a href="https://meesho.com" target="_blank" className="flex items-center gap-3">
+                    <div className="w-5 h-5 rounded bg-[#f43397] flex items-center justify-center text-[10px] font-bold text-white">M</div>
+                    Meesho <ExternalLink className="w-3 h-3 ml-auto opacity-50" />
                   </a>
                 </DropdownMenuItem>
               </DropdownMenuContent>

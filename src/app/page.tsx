@@ -11,9 +11,37 @@ export default function Home() {
   const categories = PlaceHolderImages.filter(img => img.id.startsWith("cat-"))
 
   const partners = [
-    { name: "Amazon", url: "https://www.amazon.in", color: "text-[#FF9900]", icon: "A" },
-    { name: "Flipkart", url: "https://www.flipkart.com", color: "text-[#2874F0]", icon: "F" },
-    { name: "Meesho", url: "https://www.meesho.com", color: "text-[#f43397]", icon: "M" },
+    { 
+      name: "Amazon", 
+      url: "https://www.amazon.in", 
+      color: "bg-[#FF9900]", 
+      logo: (
+        <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
+          <path d="M15.93 17.13c-1.47.81-2.79 1.34-4.33 1.34-2.39 0-4.51-1.39-4.51-4.02 0-3.11 2.54-4.54 5.99-4.54.91 0 1.76.06 2.49.18V9.1c0-1.29-.62-2.18-2.18-2.18-1.21 0-2.33.64-3.15 1.54L8.33 7.15C9.52 5.86 11.23 5 13.37 5c3.27 0 4.67 1.95 4.67 4.79v5.33c0 .87.35 1.25.68 1.63l-1.39 1.15c-.4-.46-.71-.85-.82-1.42l-.58.65zm-2.08-5.71c-.55-.07-1.12-.11-1.74-.11-2.14 0-3.61.64-3.61 2.46 0 1.45.98 2.27 2.48 2.27 1.34 0 2.41-.62 2.87-1.76v-2.86z"/>
+          <path d="M5.42 20.13c3.15 2.11 8.01 2.87 11.66 1.87 1.33-.37 2.66-.99 3.51-1.84.28-.28.18-.54-.15-.43-.91.31-2.16.63-3.23.63-3.6 0-7.25-1.57-9.5-3.83-.24-.24-.46-.14-.24.16.89 1.22 1.92 2.37 3.32 3.01.2.09.28.1.1.2-.18.1-.4.21-.59.3-.19.09-.34.18-.56.17-1.22-.05-2.27-.47-3.13-1.07-.35-.25-.63-.12-.34.33.15.22.45.45.65.65z"/>
+        </svg>
+      )
+    },
+    { 
+      name: "Flipkart", 
+      url: "https://www.flipkart.com", 
+      color: "bg-[#2874F0]", 
+      logo: (
+        <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/>
+        </svg>
+      )
+    },
+    { 
+      name: "Meesho", 
+      url: "https://www.meesho.com", 
+      color: "bg-[#f43397]", 
+      logo: (
+        <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
+          <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71L12 2z"/>
+        </svg>
+      )
+    },
   ]
 
   return (
@@ -59,24 +87,30 @@ export default function Home() {
       </section>
 
       {/* Partner Marketplaces */}
-      <section className="py-12 bg-secondary/50 border-y border-white/5">
+      <section className="py-16 bg-secondary/50 border-y border-white/5 relative overflow-hidden">
         <div className="container mx-auto px-4">
-          <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16">
-            <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground font-bold">Featured Partners</p>
-            <div className="flex flex-wrap justify-center gap-10">
+          <div className="flex flex-col items-center justify-center gap-10">
+            <div className="text-center space-y-2">
+              <p className="text-[10px] uppercase tracking-[0.4em] text-gold font-bold">Official Alliance</p>
+              <h2 className="font-headline text-2xl text-white italic">Global Marketplace Partners</h2>
+            </div>
+            
+            <div className="flex flex-wrap justify-center gap-6 md:gap-12">
               {partners.map((p) => (
                 <a 
                   key={p.name} 
                   href={p.url} 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 group hover:opacity-80 transition-opacity"
+                  className="flex flex-col items-center gap-4 group transition-all"
                 >
-                  <div className={`w-8 h-8 rounded-lg bg-background flex items-center justify-center font-headline font-bold text-lg border border-white/5 shadow-xl ${p.color}`}>
-                    {p.icon}
+                  <div className={`w-20 h-20 rounded-3xl ${p.color} flex items-center justify-center text-white shadow-2xl shadow-black/40 group-hover:scale-110 group-hover:-translate-y-2 transition-all duration-300 border border-white/10`}>
+                    {p.logo}
                   </div>
-                  <span className="text-white font-bold tracking-widest text-sm uppercase">{p.name}</span>
-                  <ExternalLink className="w-3 h-3 text-muted-foreground group-hover:text-gold transition-colors" />
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-white font-bold tracking-widest text-[10px] uppercase group-hover:text-gold transition-colors">{p.name}</span>
+                    <ExternalLink className="w-3 h-3 text-muted-foreground" />
+                  </div>
                 </a>
               ))}
             </div>
