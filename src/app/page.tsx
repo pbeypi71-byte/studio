@@ -18,7 +18,7 @@ export default function Home() {
       <section className="relative h-[90vh] overflow-hidden flex items-center">
         <div className="absolute inset-0 z-0">
           <Image 
-            src={heroImage?.imageUrl || ""} 
+            src={heroImage?.imageUrl || "https://picsum.photos/seed/royal-hero/1920/1080"} 
             alt="Hero Fashion" 
             fill 
             className="object-cover opacity-60 scale-105 animate-pulse-slow"
