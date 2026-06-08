@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Navbar } from "@/components/layout/Navbar"
@@ -23,8 +22,16 @@ import {
   TableHeader, 
   TableRow 
 } from "@/components/ui/table"
+import { useUser, useFirestore, useDoc } from "@/firebase"
+import { doc } from "firebase/firestore"
 
 export default function SellerDashboard() {
+  const { user } = useUser()
+  const db = useFirestore()
+  
+  const userProfileRef = db && user ? doc(db, "users", user.uid) : null
+  const { data: profile } = useDoc<any>(userProfileRef)
+
   const stats = [
     { label: "Total Revenue", value: "₹45,290", icon: Wallet, color: "text-gold" },
     { label: "Commission Paid", value: "₹452.90", icon: TrendingUp, color: "text-accent" },
@@ -49,7 +56,6 @@ export default function SellerDashboard() {
             <p className="text-muted-foreground uppercase tracking-widest text-xs mt-1">Manage your empire</p>
           </div>
           <div className="flex gap-4">
-            <Button variant="outline" className="border-border text-muted-foreground">Download Reports</Button>
             <Button className="gold-gradient text-background font-bold flex items-center gap-2">
               <Plus className="w-4 h-4" /> New Product
             </Button>
@@ -65,9 +71,6 @@ export default function SellerDashboard() {
                   <div className={`p-2 rounded-lg bg-background border border-white/5 ${stat.color}`}>
                     <stat.icon className="w-5 h-5" />
                   </div>
-                  <span className="text-[10px] text-green-400 flex items-center gap-1 font-bold">
-                    +12% <ArrowUpRight className="w-3 h-3" />
-                  </span>
                 </div>
                 <h3 className="text-3xl font-headline text-white mb-1">{stat.value}</h3>
                 <p className="text-xs text-muted-foreground uppercase tracking-widest font-medium">{stat.label}</p>
@@ -85,7 +88,6 @@ export default function SellerDashboard() {
                   <CardTitle className="font-headline text-2xl italic text-white">Recent Inventory</CardTitle>
                   <CardDescription>Track and update your listings</CardDescription>
                 </div>
-                <Button variant="ghost" size="sm" className="text-gold uppercase tracking-widest text-[10px] font-bold">View All</Button>
               </CardHeader>
               <CardContent>
                 <Table>
@@ -129,20 +131,16 @@ export default function SellerDashboard() {
               <div className="absolute top-0 right-0 w-32 h-32 gold-gradient opacity-5 rounded-full -translate-y-1/2 translate-x-1/2" />
               <CardHeader>
                 <CardTitle className="font-headline text-xl italic text-white">Wallet Balance</CardTitle>
-                <CardDescription>Withdraw your hard-earned royalty</CardDescription>
+                <CardDescription>Your current earnings</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div>
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-1">Available for Withdrawal</p>
-                  <h4 className="text-4xl font-headline text-gold italic">₹12,450.50</h4>
-                </div>
-                <div className="flex gap-2">
-                  <Button className="flex-1 gold-gradient text-background font-bold">Withdraw</Button>
-                  <Button variant="outline" className="border-border text-muted-foreground flex-1">History</Button>
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-1">Available Funds</p>
+                  <h4 className="text-4xl font-headline text-gold italic">₹{profile?.walletBalance?.toLocaleString() || '12,450.50'}</h4>
                 </div>
                 <div className="p-4 rounded-xl bg-orange-400/5 border border-orange-400/10 flex gap-3">
                   <AlertCircle className="w-5 h-5 text-orange-400 shrink-0" />
-                  <p className="text-xs text-orange-400/80 leading-relaxed">Minimum withdrawal of ₹10 required. Bank verification pending for new account.</p>
+                  <p className="text-xs text-orange-400/80 leading-relaxed">Funds are automatically disbursed to your linked bank account every royal cycle.</p>
                 </div>
               </CardContent>
             </Card>
@@ -158,16 +156,7 @@ export default function SellerDashboard() {
                   </div>
                   <div>
                     <p className="text-sm text-white">New order received #RB1004</p>
-                    <p className="text-[10px] text-muted-foreground uppercase">2 minutes ago</p>
-                  </div>
-                </div>
-                <div className="flex gap-3">
-                  <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent shrink-0">
-                    <TrendingUp className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-white">Commission for Jan calculated</p>
-                    <p className="text-[10px] text-muted-foreground uppercase">1 hour ago</p>
+                    <p className="text-[10px] text-muted-foreground uppercase">Just now</p>
                   </div>
                 </div>
               </CardContent>

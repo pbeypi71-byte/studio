@@ -127,9 +127,6 @@ export default function CustomerDashboard() {
                     <p className="text-3xl font-headline text-white italic">₹{profile?.walletBalance?.toLocaleString() || '0.00'}</p>
                   </div>
                 </div>
-                <Button className="w-full gold-gradient text-background font-bold h-11" asChild>
-                  <Link href="/wallet">Manage Funds</Link>
-                </Button>
               </CardContent>
             </Card>
 
