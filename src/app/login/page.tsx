@@ -38,7 +38,7 @@ export default function LoginPage() {
       toast({
         variant: "destructive",
         title: "Connection Error",
-        description: "Firebase is not properly initialized.",
+        description: "Firebase services are not available.",
       })
       return
     }
@@ -47,60 +47,70 @@ export default function LoginPage() {
     try {
       let userCredential
       if (isLogin) {
+        // Sign In Flow
         userCredential = await signInWithEmailAndPassword(auth, email, password)
       } else {
+        // Sign Up (Begin Journey) Flow
         userCredential = await createUserWithEmailAndPassword(auth, email, password)
         await updateProfile(userCredential.user, { displayName: name || "Royal Member" })
       }
 
       const user = userCredential.user
+      const role = user.email === ADMIN_EMAIL ? "admin" : "customer"
       const userRef = doc(db, "users", user.uid)
       
+      // Fetch or create profile
       const userSnap = await getDoc(userRef)
-      const role = user.email === ADMIN_EMAIL ? "admin" : "customer"
-
-      // Update user profile in Firestore
+      
+      // Ensure profile exists in Firestore
       await setDoc(userRef, {
         uid: user.uid,
         email: user.email,
         displayName: user.displayName || name || "Royal Guest",
         role: role,
         updatedAt: serverTimestamp(),
-        ...(userSnap.exists() ? {} : { walletBalance: 0, createdAt: serverTimestamp() })
+        ...(userSnap.exists() ? {} : { 
+          walletBalance: 0, 
+          createdAt: serverTimestamp(),
+          status: "active" 
+        })
       }, { merge: true })
 
       setSuccess(true)
       toast({
-        title: isLogin ? "Welcome Back" : "Welcome to the Court",
-        description: `Access granted to ${user.displayName || 'Your Majesty'}.`,
+        title: isLogin ? "Welcome Back" : "Signup Successful",
+        description: isLogin ? `Access granted to ${user.displayName || 'Your Majesty'}.` : "Your noble account has been created.",
       })
 
+      // Immediate redirect for Admin, small delay for others to see the animation
       setTimeout(() => {
         if (role === "admin") {
           router.push("/dashboard/admin")
         } else {
           router.push("/dashboard/customer")
         }
-      }, 1500)
+      }, 1000)
 
     } catch (error: any) {
       console.error("Auth Error:", error.code, error.message)
       let message = "Please check your credentials."
       
       if (error.code === 'auth/invalid-credential') {
-        message = "Invalid identity. If you haven't registered yet, please switch to 'Begin Journey' (Register)."
+        message = "Incorrect email or password. If you haven't registered, click 'Create account' below."
       } else if (error.code === 'auth/email-already-in-use') {
-        message = "This noble email is already registered. Please sign in instead."
+        message = "This email is already part of the kingdom. Please sign in instead."
       } else if (error.code === 'auth/weak-password') {
-        message = "The security key must be at least 6 characters."
+        message = "The security key must be at least 6 characters long."
       } else if (error.code === 'auth/user-not-found') {
-        message = "No profile found for this email. Please register first."
+        message = "No record of this email found. Please register first."
+      } else if (error.code === 'auth/too-many-requests') {
+        message = "Too many failed attempts. Please try again in a few minutes."
       }
       
       setAuthError(message)
       toast({
         variant: "destructive",
-        title: "Authentication Failed",
+        title: "Journey Interrupted",
         description: message,
       })
     } finally {
@@ -118,8 +128,8 @@ export default function LoginPage() {
               <div className="w-20 h-20 rounded-full gold-gradient flex items-center justify-center mb-6 shadow-2xl shadow-primary/40">
                 <CheckCircle2 className="w-12 h-12 text-background animate-bounce" />
               </div>
-              <h2 className="font-headline text-3xl text-white italic">Access Granted</h2>
-              <p className="text-gold uppercase tracking-[0.3em] text-[10px] mt-4 font-bold">Summoning your dashboard...</p>
+              <h2 className="font-headline text-3xl text-white italic">Welcome to the Court</h2>
+              <p className="text-gold uppercase tracking-[0.3em] text-[10px] mt-4 font-bold">Synchronizing Royal Access...</p>
             </div>
           )}
           
@@ -128,7 +138,7 @@ export default function LoginPage() {
               {isLogin ? <LogIn className="text-background w-6 h-6" /> : <UserPlus className="text-background w-6 h-6" />}
             </div>
             <CardTitle className="font-headline text-3xl italic text-white">
-              {isLogin ? "Royal Access" : "Join the Court"}
+              {isLogin ? "Royal Access" : "Join the Kingdom"}
             </CardTitle>
             <CardDescription className="uppercase tracking-widest text-[10px]">
               {isLogin ? "Identify yourself to proceed" : "Create your noble profile"}
@@ -141,7 +151,7 @@ export default function LoginPage() {
                   <Label htmlFor="name" className="text-xs uppercase tracking-widest text-muted-foreground">Full Name</Label>
                   <Input 
                     id="name"
-                    placeholder="Your Majesty's Name" 
+                    placeholder="Enter your name" 
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="bg-background border-white/10"
@@ -165,13 +175,13 @@ export default function LoginPage() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password" id="password-label" className="text-xs uppercase tracking-widest text-muted-foreground">Security Key</Label>
+                <Label htmlFor="password" class="text-xs uppercase tracking-widest text-muted-foreground">Security Key</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                   <Input 
                     id="password"
                     type="password" 
-                    placeholder="••••••••" 
+                    placeholder="Minimum 6 characters" 
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="bg-background border-white/10 pl-10"
@@ -213,10 +223,10 @@ export default function LoginPage() {
         <div className="max-w-md w-full p-5 rounded-xl bg-primary/5 border border-primary/10 flex items-start gap-3 shadow-lg">
           <Info className="w-5 h-5 text-gold shrink-0 mt-0.5" />
           <div className="text-[10px] text-muted-foreground uppercase tracking-widest leading-relaxed">
-            <p className="font-bold text-gold mb-1">Setup Instructions:</p>
-            1. Use <span className="text-white">pbeypi71@gmail.com</span> with key <span className="text-white font-bold">PROYAA</span>.<br/>
-            2. <strong>Crucial:</strong> If login fails, click <span className="text-gold underline">Create Account</span> first to register these credentials.<br/>
-            3. Once registered, you will be identified as the <span className="text-white">Supreme Admin</span>.
+            <p className="font-bold text-gold mb-1">Signup Guide:</p>
+            1. Use <span className="text-white">pbeypi71@gmail.com</span> for <span className="text-white">Admin Access</span>.<br/>
+            2. If you see "Authentication Failed" on login, click <span className="text-gold underline">Create account</span> at the bottom and use <span className="text-white">Begin Journey</span>.<br/>
+            3. Once registered, the kingdom will remember you forever.
           </div>
         </div>
       </main>
