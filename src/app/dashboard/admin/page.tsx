@@ -1,7 +1,6 @@
-
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { Navbar } from "@/components/layout/Navbar"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -17,7 +16,8 @@ import {
   Trash2,
   Lock,
   Image as ImageIcon,
-  CheckCircle2
+  CheckCircle2,
+  Camera
 } from "lucide-react"
 import { useFirestore, useCollection, useUser } from "@/firebase"
 import { collection, addDoc, deleteDoc, doc, serverTimestamp, query, orderBy } from "firebase/firestore"
@@ -31,6 +31,8 @@ export default function AdminDashboard() {
   const db = useFirestore()
   const router = useRouter()
   const { toast } = useToast()
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  
   const ADMIN_EMAIL = "pbeypi71@gmail.com"
 
   const productsQuery = db ? query(collection(db, "products"), orderBy("createdAt", "desc")) : null
@@ -69,12 +71,35 @@ export default function AdminDashboard() {
     )
   }
 
+  const handleCapture = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      if (file.size > 1024 * 1024 * 2) { // 2MB Limit for Base64
+        toast({
+          variant: "destructive",
+          title: "Image Too Large",
+          description: "Please select an image smaller than 2MB."
+        })
+        return
+      }
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        setFormData({ ...formData, imageUrl: reader.result as string })
+        toast({
+          title: "Photo Captured",
+          description: "Royal image successfully attached."
+        })
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
   const handleAddProduct = () => {
     if (!db || !formData.name || !formData.price || !formData.imageUrl) {
       toast({
         variant: "destructive",
         title: "Incomplete Details",
-        description: "Please provide all essential product information."
+        description: "Please provide all essential product information, including a photo."
       })
       return
     }
@@ -188,18 +213,43 @@ export default function AdminDashboard() {
                   </select>
                 </div>
               </div>
+              
               <div className="space-y-2">
-                <Label className="text-xs uppercase tracking-widest">Image URL</Label>
-                <div className="relative">
-                  <ImageIcon className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
-                  <Input 
-                    value={formData.imageUrl}
-                    onChange={e => setFormData({...formData, imageUrl: e.target.value})}
-                    placeholder="https://picsum.photos/seed/..."
-                    className="bg-background border-white/10 pl-10"
+                <Label className="text-xs uppercase tracking-widest">Product Image</Label>
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <ImageIcon className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                    <Input 
+                      value={formData.imageUrl.startsWith('data:') ? 'Captured image attached' : formData.imageUrl}
+                      onChange={e => setFormData({...formData, imageUrl: e.target.value})}
+                      placeholder="URL or capture photo..."
+                      className="bg-background border-white/10 pl-10"
+                    />
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="icon" 
+                    className="border-gold text-gold hover:bg-gold/10"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <Camera className="w-4 h-4" />
+                  </Button>
+                  <input 
+                    type="file" 
+                    ref={fileInputRef} 
+                    hidden 
+                    accept="image/*" 
+                    capture="environment" 
+                    onChange={handleCapture}
                   />
                 </div>
+                {formData.imageUrl && (
+                  <div className="mt-2 relative aspect-video rounded-xl overflow-hidden border border-white/10 bg-black/20">
+                    <Image src={formData.imageUrl} alt="Preview" fill className="object-contain" />
+                  </div>
+                )}
               </div>
+
               <div className="space-y-2">
                 <Label className="text-xs uppercase tracking-widest">Description</Label>
                 <Textarea 
