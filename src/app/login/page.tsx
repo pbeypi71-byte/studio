@@ -10,8 +10,8 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { useAuth, useFirestore } from "@/firebase"
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } from "firebase/auth"
-import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore"
-import { Loader2, Lock, Mail, Sparkles, Info, CheckCircle2, AlertCircle, UserPlus, LogIn } from "lucide-react"
+import { doc, setDoc, serverTimestamp } from "firebase/firestore"
+import { Loader2, Lock, Mail, CheckCircle2, AlertCircle, UserPlus, LogIn, Info } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { errorEmitter } from "@/firebase/error-emitter"
 import { FirestorePermissionError } from "@/firebase/errors"
@@ -49,10 +49,8 @@ export default function LoginPage() {
     try {
       let userCredential
       if (isLogin) {
-        // Sign In Flow
         userCredential = await signInWithEmailAndPassword(auth, email, password)
       } else {
-        // Signup Flow
         userCredential = await createUserWithEmailAndPassword(auth, email, password)
         await updateProfile(userCredential.user, { displayName: name || "Royal Member" })
       }
@@ -61,7 +59,6 @@ export default function LoginPage() {
       const role = user.email === ADMIN_EMAIL ? "admin" : "customer"
       const userRef = doc(db, "users", user.uid)
       
-      // Update/Create Profile Data
       const profileData = {
         uid: user.uid,
         email: user.email,
@@ -73,7 +70,6 @@ export default function LoginPage() {
         createdAt: serverTimestamp()
       }
 
-      // Non-blocking setDoc call with proper error handling architecture
       setDoc(userRef, profileData, { merge: true })
         .catch(async (err) => {
           const permissionError = new FirestorePermissionError({
@@ -90,7 +86,6 @@ export default function LoginPage() {
         description: isLogin ? `Access granted to ${user.displayName || 'Your Majesty'}.` : "Your noble account has been created.",
       })
 
-      // Immediate redirect for Admin, small delay for others to see the animation
       setTimeout(() => {
         if (role === "admin") {
           router.push("/dashboard/admin")
@@ -109,10 +104,6 @@ export default function LoginPage() {
         message = "This email is already part of the kingdom. Please sign in instead."
       } else if (error.code === 'auth/weak-password') {
         message = "The security key must be at least 6 characters long."
-      } else if (error.code === 'auth/user-not-found') {
-        message = "No record of this email found. Please register first."
-      } else if (error.code === 'auth/too-many-requests') {
-        message = "Too many failed attempts. Please try again in a few minutes."
       }
       
       setAuthError(message)
@@ -233,8 +224,8 @@ export default function LoginPage() {
           <div className="text-[10px] text-muted-foreground uppercase tracking-widest leading-relaxed">
             <p className="font-bold text-gold mb-1">Signup Guide:</p>
             1. Use <span className="text-white">pbeypi71@gmail.com</span> for <span className="text-white">Admin Access</span>.<br/>
-            2. If you see "Authentication Failed" on login, click <span className="text-gold underline">Create account</span> at the bottom and use <span className="text-white">Begin Journey</span>.<br/>
-            3. Once registered, the kingdom will remember you forever.
+            2. To create a new account, click <span className="text-gold underline">Create account</span> at the bottom and click <span className="text-white">Begin Journey</span>.<br/>
+            3. Once registered, you can log in with your noble credentials anytime.
           </div>
         </div>
       </main>
