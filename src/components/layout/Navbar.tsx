@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Search, ShoppingBag, User, Heart, Menu, Sparkles, LogOut, ChevronDown, ExternalLink } from "lucide-react"
+import { Search, ShoppingBag, User, Heart, Menu, Sparkles, LogOut, ChevronDown, ExternalLink, Wallet } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -44,7 +44,7 @@ export function Navbar() {
             <Link href="/shop" className="hover:text-primary transition-colors">Shop</Link>
             
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-1 hover:text-primary transition-colors outline-none">
+              <DropdownMenuTrigger className="flex items-center gap-1 hover:text-primary transition-colors outline-none text-muted-foreground">
                 Marketplaces <ChevronDown className="w-3 h-3" />
               </DropdownMenuTrigger>
               <DropdownMenuContent className="glass-morphism border-white/10">
@@ -110,17 +110,22 @@ export function Navbar() {
                     <p className="text-xs font-bold text-white uppercase truncate">{user.displayName || user.email}</p>
                     <p className="text-[8px] tracking-widest text-muted-foreground uppercase">Royal Member</p>
                   </div>
-                  <DropdownMenuSeparator />
+                  <DropdownMenuSeparator className="bg-white/5" />
                   <DropdownMenuItem asChild>
-                    <Link href="/dashboard/customer">Customer Dashboard</Link>
+                    <Link href="/wallet" className="flex items-center">
+                      <Wallet className="w-4 h-4 mr-2 text-gold" /> Royal Wallet
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard/customer">My Orders</Link>
                   </DropdownMenuItem>
                   {user.email === "pbeypi71@gmail.com" && (
                     <DropdownMenuItem asChild>
-                      <Link href="/dashboard/admin">Admin Dashboard</Link>
+                      <Link href="/dashboard/admin">Admin Command</Link>
                     </DropdownMenuItem>
                   )}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
+                  <DropdownMenuSeparator className="bg-white/5" />
+                  <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive focus:bg-destructive/10">
                     <LogOut className="w-4 h-4 mr-2" /> Sign Out
                   </DropdownMenuItem>
                 </DropdownMenuContent>

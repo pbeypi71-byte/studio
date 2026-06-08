@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Navbar } from "@/components/layout/Navbar"
@@ -11,10 +10,11 @@ import {
   Clock,
   CheckCircle2,
   ChevronRight,
-  Wallet
+  Wallet,
+  Loader2
 } from "lucide-react"
-import { useAuth, useFirestore, useCollection, useUser } from "@/firebase"
-import { collection, query, where, orderBy } from "firebase/firestore"
+import { useFirestore, useCollection, useUser, useDoc } from "@/firebase"
+import { collection, query, where, orderBy, doc } from "firebase/firestore"
 import { format } from "date-fns"
 import Link from "next/link"
 
@@ -29,6 +29,9 @@ export default function CustomerDashboard() {
   ) : null
 
   const { data: orders, loading } = useCollection<any>(ordersQuery)
+  
+  const userProfileRef = db && user ? doc(db, "users", user.uid) : null
+  const { data: profile } = useDoc<any>(userProfileRef)
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -124,10 +127,12 @@ export default function CustomerDashboard() {
                   <Wallet className="w-8 h-8 text-gold" />
                   <div>
                     <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Available Balance</p>
-                    <p className="text-3xl font-headline text-white italic">₹0.00</p>
+                    <p className="text-3xl font-headline text-white italic">₹{profile?.walletBalance?.toLocaleString() || '0.00'}</p>
                   </div>
                 </div>
-                <Button variant="outline" className="w-full border-gold text-gold hover:bg-gold/5">Add Funds</Button>
+                <Button className="w-full gold-gradient text-background font-bold h-11" asChild>
+                  <Link href="/wallet">Manage Funds</Link>
+                </Button>
               </CardContent>
             </Card>
 
