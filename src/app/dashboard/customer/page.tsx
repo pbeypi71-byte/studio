@@ -10,8 +10,7 @@ import {
   Clock,
   CheckCircle2,
   ChevronRight,
-  Wallet,
-  Loader2
+  Wallet
 } from "lucide-react"
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase"
 import { collection, query, where, orderBy, doc } from "firebase/firestore"
@@ -60,9 +59,7 @@ export default function CustomerDashboard() {
 
             {loading ? (
               <div className="space-y-4">
-                {[1, 2, 3].map(i => (
-                  <div key={i} className="h-24 bg-white/5 rounded-2xl animate-pulse" />
-                ))}
+                <div className="h-24 bg-white/5 rounded-2xl" />
               </div>
             ) : orders?.length === 0 ? (
               <Card className="bg-secondary/30 border-white/5 border-dashed py-12 text-center">

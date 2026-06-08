@@ -1,11 +1,10 @@
-
 "use client"
 
 import { useState } from "react"
 import { Navbar } from "@/components/layout/Navbar"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ShoppingBag, Filter, Search, Loader2 } from "lucide-react"
+import { ShoppingBag, Filter, Search } from "lucide-react"
 import { useFirestore, useCollection } from "@/firebase"
 import { collection } from "firebase/firestore"
 import Image from "next/image"
@@ -54,7 +53,7 @@ export default function ShopPage() {
 
         {loading ? (
           <div className="flex justify-center p-24">
-            <Loader2 className="w-12 h-12 animate-spin text-gold" />
+            <p className="text-gold uppercase tracking-widest text-xs">Summoning items...</p>
           </div>
         ) : filteredProducts?.length === 0 ? (
           <div className="text-center py-24 bg-secondary/10 rounded-3xl border border-white/5">

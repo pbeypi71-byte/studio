@@ -13,8 +13,7 @@ import {
   CreditCard,
   Banknote,
   ShieldCheck,
-  Clock,
-  Loader2
+  Clock
 } from "lucide-react"
 import { useUser, useFirestore, useDoc } from "@/firebase"
 import { doc, updateDoc, increment } from "firebase/firestore"
@@ -40,17 +39,17 @@ export default function WalletPage() {
     }).then(() => {
       toast({
         title: "Funds Added",
-        description: "₹1,000 has been added to your Royal Wallet."
+        description: "₹1,00,000 has been added to your Royal Wallet."
       })
     }).finally(() => {
       setIsAdding(false)
     })
   }
 
-  if (userLoading || profileLoading) {
+  if (userLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-gold" />
+      <div className="min-h-screen bg-background">
+        <Navbar />
       </div>
     )
   }
@@ -93,7 +92,7 @@ export default function WalletPage() {
                     disabled={isAdding}
                     className="bg-background text-primary font-bold px-8 h-12 rounded-full hover:bg-white transition-colors"
                   >
-                    {isAdding ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
+                    <Plus className="w-4 h-4 mr-2" />
                     Add Funds
                   </Button>
                   <Button variant="outline" className="border-background/30 text-background hover:bg-background hover:text-primary font-bold px-8 h-12 rounded-full">

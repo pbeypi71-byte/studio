@@ -12,7 +12,6 @@ import {
   ShoppingBag, 
   Plus, 
   Package,
-  Loader2,
   Trash2,
   Lock,
   Image as ImageIcon,
@@ -55,7 +54,7 @@ export default function AdminDashboard() {
   }, [user, userLoading, router])
 
   if (userLoading) {
-    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="animate-spin text-gold" /></div>
+    return <div className="min-h-screen bg-background"></div>
   }
 
   if (!user || user.email !== ADMIN_EMAIL) {
@@ -264,7 +263,7 @@ export default function AdminDashboard() {
                 disabled={isAdding}
                 className="w-full gold-gradient text-background font-bold h-12 rounded-xl"
               >
-                {isAdding ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
+                <Plus className="w-4 h-4 mr-2" />
                 List on Bazzaar
               </Button>
             </CardContent>
@@ -279,7 +278,6 @@ export default function AdminDashboard() {
             
             {loadingProducts ? (
               <div className="flex flex-col items-center justify-center p-24 space-y-4">
-                <Loader2 className="w-8 h-8 animate-spin text-gold" />
                 <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Summoning inventory...</p>
               </div>
             ) : products?.length === 0 ? (

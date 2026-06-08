@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react"
@@ -11,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { useAuth, useFirestore } from "@/firebase"
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } from "firebase/auth"
 import { doc, setDoc, serverTimestamp } from "firebase/firestore"
-import { Loader2, Lock, Mail, CheckCircle2, AlertCircle, UserPlus, LogIn, Info } from "lucide-react"
+import { Lock, Mail, CheckCircle2, AlertCircle, UserPlus, LogIn, Info } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { errorEmitter } from "@/firebase/error-emitter"
 import { FirestorePermissionError } from "@/firebase/errors"
@@ -92,7 +91,7 @@ export default function LoginPage() {
         } else {
           router.push("/dashboard/customer")
         }
-      }, 1000)
+      }, 500)
 
     } catch (error: any) {
       console.error("Auth Error:", error.code, error.message)
@@ -123,9 +122,9 @@ export default function LoginPage() {
       <main className="container mx-auto px-4 py-20 flex flex-col items-center">
         <Card className="w-full max-w-md bg-secondary/30 border-white/5 glass-morphism mb-6 overflow-hidden relative shadow-2xl">
           {success && (
-            <div className="absolute inset-0 z-50 bg-background/95 backdrop-blur-md flex flex-col items-center justify-center animate-in fade-in duration-500">
+            <div className="absolute inset-0 z-50 bg-background/95 backdrop-blur-md flex flex-col items-center justify-center animate-in fade-in duration-300">
               <div className="w-20 h-20 rounded-full gold-gradient flex items-center justify-center mb-6 shadow-2xl shadow-primary/40">
-                <CheckCircle2 className="w-12 h-12 text-background animate-bounce" />
+                <CheckCircle2 className="w-12 h-12 text-background" />
               </div>
               <h2 className="font-headline text-3xl text-white italic">Welcome to the Court</h2>
               <p className="text-gold uppercase tracking-[0.3em] text-[10px] mt-4 font-bold">Synchronizing Royal Access...</p>
@@ -201,7 +200,7 @@ export default function LoginPage() {
                 className="w-full gold-gradient text-background font-bold h-12 rounded-xl mt-4 hover:scale-[1.02] transition-all"
                 disabled={loading || success}
               >
-                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (isLogin ? "Sign In to Bazzaar" : "Begin Journey")}
+                {isLogin ? "Sign In to Bazzaar" : "Begin Journey"}
               </Button>
               <div className="text-center pt-4">
                 <button 

@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react"
@@ -6,7 +5,7 @@ import { Navbar } from "@/components/layout/Navbar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
-import { Sparkles, ShoppingBag, Wand2, Loader2, ArrowRight } from "lucide-react"
+import { Sparkles, ShoppingBag, Wand2, ArrowRight } from "lucide-react"
 import { royalStylistProductRecommendations, type RoyalStylistProductRecommendationsOutput } from "@/ai/flows/royal-stylist-product-recommendations"
 import Image from "next/image"
 
@@ -60,7 +59,7 @@ export default function StylistPage() {
               onClick={handleConsult}
               disabled={loading || !profile.trim()}
             >
-              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Wand2 className="w-5 h-5" />}
+              <Wand2 className="w-5 h-5" />
               {loading ? "Consulting the Oracle..." : "Get Personalized Recommendations"}
             </Button>
           </CardContent>
