@@ -1,5 +1,6 @@
 "use client"
 
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Search, ShoppingBag, User, Heart, Menu, Sparkles, LogOut, ChevronDown, ExternalLink, Wallet } from "lucide-react"
@@ -15,9 +16,26 @@ import { useUser, useAuth } from "@/firebase"
 import { signOut } from "firebase/auth"
 
 export function Navbar() {
-  const { user, loading } = useUser()
+  const { user } = useUser()
   const auth = useAuth()
   const router = useRouter()
+  const [cartCount, setCartCount] = useState(0)
+
+  const updateCartCount = () => {
+    const cart = JSON.parse(localStorage.getItem('royal_cart') || '[]')
+    const count = cart.reduce((acc: number, item: any) => acc + item.quantity, 0)
+    setCartCount(count)
+  }
+
+  useEffect(() => {
+    updateCartCount()
+    window.addEventListener('cart-updated', updateCartCount)
+    window.addEventListener('storage', updateCartCount)
+    return () => {
+      window.removeEventListener('cart-updated', updateCartCount)
+      window.removeEventListener('storage', updateCartCount)
+    }
+  }, [])
 
   const handleSignOut = async () => {
     if (auth) {
@@ -87,14 +105,19 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" asChild className="hidden sm:flex">
-              <Link href="/wishlist">
+            <Button variant="ghost" size="icon" asChild className="hidden sm:flex relative">
+              <Link href="/cart?view=saved">
                 <Heart className="w-5 h-5" />
               </Link>
             </Button>
-            <Button variant="ghost" size="icon" asChild>
+            <Button variant="ghost" size="icon" asChild className="relative">
               <Link href="/cart">
                 <ShoppingBag className="w-5 h-5" />
+                {cartCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-gold text-background text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                    {cartCount}
+                  </span>
+                )}
               </Link>
             </Button>
             

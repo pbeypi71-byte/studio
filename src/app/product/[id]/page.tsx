@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from "react"
@@ -7,18 +6,46 @@ import Image from "next/image"
 import { Navbar } from "@/components/layout/Navbar"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Heart, ShoppingBag, Star, Share2, ShieldCheck, Sparkles, MessageSquare } from "lucide-react"
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
+import { Heart, ShoppingBag, Star, Share2, ShieldCheck, Sparkles, MessageSquare, Check } from "lucide-react"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { productReviewSummarizer } from "@/ai/flows/product-review-summarizer"
+import { useToast } from "@/hooks/use-toast"
+import { useFirestore, useDoc } from "@/firebase"
+import { doc } from "firebase/firestore"
 
 export default function ProductDetailPage() {
   const { id } = useParams()
+  const db = useFirestore()
+  const { toast } = useToast()
+  
   const [loadingAI, setLoadingAI] = useState(false)
   const [aiSummary, setAiSummary] = useState<string | null>(null)
-  
+  const [added, setAdded] = useState(false)
+
+  // Support both dummy products and Firestore products
+  const productRef = db && id && (id as string).length > 10 ? doc(db, "products", id as string) : null
+  const { data: firestoreProduct } = useDoc<any>(productRef)
+
   const productIdx = parseInt(id as string) || 0
   const productImages = PlaceHolderImages.filter(img => img.id.startsWith("product-"))
-  const currentImage = productImages[productIdx % productImages.length]
+  const dummyImage = productImages[productIdx % productImages.length]
+
+  const product = firestoreProduct ? {
+    id: id as string,
+    name: firestoreProduct.name,
+    price: firestoreProduct.price,
+    description: firestoreProduct.description,
+    imageUrl: firestoreProduct.imageUrl,
+    category: firestoreProduct.category
+  } : {
+    id: id as string,
+    name: dummyImage?.description || "Luxury Essential",
+    price: 2999 * (productIdx + 1),
+    description: "Experience the epitome of luxury with this handcrafted masterpiece.",
+    imageUrl: dummyImage?.imageUrl || "",
+    category: "Premium Couture"
+  }
 
   const mockReviews = [
     "The quality of the silk is unparalleled. It feels like wearing a cloud of gold.",
@@ -44,6 +71,27 @@ export default function ProductDetailPage() {
     getAISummary()
   }, [])
 
+  const handleAddToCart = () => {
+    const cart = JSON.parse(localStorage.getItem('royal_cart') || '[]')
+    const existing = cart.find((item: any) => item.id === product.id)
+    
+    if (existing) {
+      existing.quantity += 1
+    } else {
+      cart.push({ ...product, quantity: 1 })
+    }
+
+    localStorage.setItem('royal_cart', JSON.stringify(cart))
+    window.dispatchEvent(new Event('cart-updated'))
+    
+    setAdded(true)
+    toast({
+      title: "Added to Cart",
+      description: `${product.name} is now in your collection.`,
+    })
+    setTimeout(() => setAdded(false), 2000)
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -54,22 +102,16 @@ export default function ProductDetailPage() {
           <div className="space-y-6">
             <div className="relative aspect-[4/5] rounded-3xl overflow-hidden border border-white/5 bg-secondary/30">
               <Image 
-                src={currentImage?.imageUrl || ""} 
-                alt="Product Image" 
+                src={product.imageUrl} 
+                alt={product.name} 
                 fill 
                 className="object-cover"
+                priority
               />
               <div className="absolute top-6 right-6 flex flex-col gap-3">
                 <Button variant="secondary" size="icon" className="rounded-full shadow-xl bg-background/80 hover:bg-white"><Heart className="w-5 h-5 text-accent" /></Button>
                 <Button variant="secondary" size="icon" className="rounded-full shadow-xl bg-background/80 hover:bg-white"><Share2 className="w-5 h-5" /></Button>
               </div>
-            </div>
-            <div className="grid grid-cols-4 gap-4">
-              {productImages.slice(0, 4).map((img, i) => (
-                <div key={i} className={`aspect-square rounded-xl overflow-hidden cursor-pointer border-2 ${i === 0 ? 'border-primary' : 'border-transparent opacity-60'}`}>
-                  <Image src={img.imageUrl} alt="Thumbnail" width={200} height={200} className="object-cover" />
-                </div>
-              ))}
             </div>
           </div>
 
@@ -78,39 +120,32 @@ export default function ProductDetailPage() {
             <div className="mb-6 space-y-2">
               <div className="flex items-center gap-2 text-primary font-bold uppercase tracking-widest text-xs">
                 <ShieldCheck className="w-4 h-4" />
-                Verified Royal Listing
+                Verified Royal Quality
               </div>
-              <h1 className="font-headline text-5xl text-white italic leading-tight">{currentImage?.description || "Luxury Essential"}</h1>
+              <h1 className="font-headline text-5xl text-white italic leading-tight">{product.name}</h1>
               <div className="flex items-center gap-4 py-2">
                 <div className="flex items-center gap-1 text-gold">
                   {[1, 2, 3, 4, 5].map(s => <Star key={s} className="w-4 h-4 fill-current" />)}
                   <span className="text-sm text-muted-foreground ml-1">(128 Reviews)</span>
                 </div>
                 <div className="h-4 w-px bg-border" />
-                <div className="text-sm text-green-400 font-bold">In Stock</div>
+                <div className="text-sm text-green-400 font-bold uppercase tracking-widest text-[10px]">In Stock</div>
               </div>
             </div>
 
             <div className="mb-8">
-              <p className="text-3xl font-headline text-gold italic">₹{2999 * (productIdx + 1)}.00</p>
-              <p className="text-muted-foreground line-through text-sm">₹{3999 * (productIdx + 1)}.00</p>
+              <p className="text-3xl font-headline text-gold italic">₹{product.price}.00</p>
             </div>
 
             <div className="space-y-6 mb-10">
-              <div className="space-y-3">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Select Size</label>
-                <div className="flex gap-3">
-                  {['S', 'M', 'L', 'XL', 'Custom'].map(size => (
-                    <button key={size} className="w-14 h-14 rounded-xl border border-border flex items-center justify-center text-sm hover:border-gold hover:text-gold transition-colors text-white font-medium">
-                      {size}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               <div className="flex gap-4">
-                <Button size="lg" className="flex-1 gold-gradient text-background font-bold h-14 text-lg rounded-2xl shadow-xl shadow-primary/20">
-                  <ShoppingBag className="w-5 h-5 mr-2" /> Add to Cart
+                <Button 
+                  size="lg" 
+                  onClick={handleAddToCart}
+                  className={`flex-1 font-bold h-14 text-lg rounded-2xl shadow-xl transition-all ${added ? 'bg-green-500 text-white' : 'gold-gradient text-background shadow-primary/20'}`}
+                >
+                  {added ? <Check className="w-5 h-5 mr-2" /> : <ShoppingBag className="w-5 h-5 mr-2" />}
+                  {added ? "Added!" : "Add to Cart"}
                 </Button>
                 <Button size="lg" variant="outline" className="border-gold text-gold font-bold h-14 px-8 rounded-2xl hover:bg-gold/10">
                   Buy Now
@@ -123,12 +158,12 @@ export default function ProductDetailPage() {
                 <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Seller</p>
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-6 rounded-full gold-gradient" />
-                  <p className="text-sm font-medium text-white">The Silk Empire</p>
+                  <p className="text-sm font-medium text-white truncate">The Silk Empire</p>
                 </div>
               </div>
               <div className="p-4 rounded-2xl bg-secondary/30 border border-white/5 space-y-2">
                 <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Category</p>
-                <p className="text-sm font-medium text-white italic">Premium Couture</p>
+                <p className="text-sm font-medium text-white italic truncate">{product.category}</p>
               </div>
             </div>
           </div>
@@ -139,16 +174,14 @@ export default function ProductDetailPage() {
           <TabsList className="w-full justify-start bg-transparent border-b border-border rounded-none h-14 gap-8">
             <TabsTrigger value="details" className="data-[state=active]:bg-transparent data-[state=active]:text-gold data-[state=active]:border-b-2 border-gold rounded-none uppercase text-xs tracking-widest font-bold">Product Details</TabsTrigger>
             <TabsTrigger value="reviews" className="data-[state=active]:bg-transparent data-[state=active]:text-gold data-[state=active]:border-b-2 border-gold rounded-none uppercase text-xs tracking-widest font-bold">Customer Reviews</TabsTrigger>
-            <TabsTrigger value="shipping" className="data-[state=active]:bg-transparent data-[state=active]:text-gold data-[state=active]:border-b-2 border-gold rounded-none uppercase text-xs tracking-widest font-bold">Shipping & Returns</TabsTrigger>
           </TabsList>
           
           <TabsContent value="details" className="pt-12">
             <div className="max-w-2xl text-muted-foreground leading-relaxed space-y-4">
-              <p>Experience the epitome of luxury with this handcrafted masterpiece. Every stitch reflects centuries of sartorial tradition combined with contemporary elegance.</p>
+              <p>{product.description}</p>
               <ul className="space-y-2 list-disc pl-5">
-                <li>100% Premium Mulberry Silk</li>
-                <li>Hand-embroided gold-thread trim</li>
-                <li>Ethically sourced materials from approved global branches</li>
+                <li>100% Premium Quality Certified</li>
+                <li>Hand-inspected for saritorial excellence</li>
                 <li>Signature Royal Bazzaar verification tag included</li>
               </ul>
             </div>
@@ -164,7 +197,6 @@ export default function ProductDetailPage() {
                         {[1, 2, 3, 4, 5].map(s => <Star key={s} className={`w-3 h-3 ${s === 5 ? 'opacity-50' : 'fill-current'}`} />)}
                       </div>
                       <span className="text-xs text-white font-bold">Verified Buyer</span>
-                      <span className="text-xs text-muted-foreground ml-auto">Feb {12 + i}, 2024</span>
                     </div>
                     <p className="text-sm text-muted-foreground italic leading-relaxed">"{review}"</p>
                   </div>
@@ -181,35 +213,14 @@ export default function ProductDetailPage() {
                   <CardContent>
                     {loadingAI ? (
                       <div className="space-y-3 py-4">
-                        <div className="h-4 bg-white/5 rounded w-full animate-pulse" />
-                        <div className="h-4 bg-white/5 rounded w-5/6 animate-pulse" />
-                        <div className="h-4 bg-white/5 rounded w-4/6 animate-pulse" />
+                        <div className="h-4 bg-white/5 rounded w-full" />
+                        <div className="h-4 bg-white/5 rounded w-5/6" />
                       </div>
                     ) : (
-                      <p className="text-sm text-muted-foreground leading-relaxed italic">{aiSummary || "The overall sentiment is overwhelmingly positive, highlighting the exceptional silk quality and royal presentation."}</p>
+                      <p className="text-sm text-muted-foreground leading-relaxed italic">{aiSummary || "The overall sentiment is overwhelmingly positive, highlighting the exceptional royal presentation."}</p>
                     )}
                   </CardContent>
                 </Card>
-
-                <div className="p-6 rounded-3xl bg-secondary/30 border border-white/5 text-center space-y-4">
-                  <MessageSquare className="w-8 h-8 text-muted-foreground mx-auto" />
-                  <p className="text-xs text-muted-foreground">Own this product? Share your experience with the community.</p>
-                  <Button variant="outline" className="w-full border-border">Write a Review</Button>
-                </div>
-              </div>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="shipping" className="pt-12">
-            <div className="max-w-2xl text-muted-foreground leading-relaxed space-y-4">
-              <p>We provide insured global shipping for all our premium items. Every order is tracked and confirmed through our secure wallet system.</p>
-              <div className="p-4 rounded-xl bg-secondary/50 border border-white/5">
-                <p className="text-sm font-bold text-white mb-2">Delivery Times:</p>
-                <ul className="text-xs space-y-2">
-                  <li>Standard Royal: 3-5 Business Days</li>
-                  <li>International Concierge: 7-10 Business Days</li>
-                  <li>Express Imperial: 24-48 Hours (Available in select cities)</li>
-                </ul>
               </div>
             </div>
           </TabsContent>
