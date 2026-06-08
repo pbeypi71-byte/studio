@@ -1,6 +1,7 @@
+
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { useParams } from "next/navigation"
 import Image from "next/image"
 import { Navbar } from "@/components/layout/Navbar"
@@ -23,8 +24,10 @@ export default function ProductDetailPage() {
   const [aiSummary, setAiSummary] = useState<string | null>(null)
   const [added, setAdded] = useState(false)
 
-  // Support both dummy products and Firestore products
-  const productRef = db && id && (id as string).length > 10 ? doc(db, "products", id as string) : null
+  const productRef = useMemo(() => (
+    db && id && (id as string).length > 10 ? doc(db, "products", id as string) : null
+  ), [db, id])
+
   const { data: firestoreProduct } = useDoc<any>(productRef)
 
   const productIdx = parseInt(id as string) || 0
@@ -98,7 +101,6 @@ export default function ProductDetailPage() {
       
       <main className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 mb-24">
-          {/* Gallery */}
           <div className="space-y-6">
             <div className="relative aspect-[4/5] rounded-3xl overflow-hidden border border-white/5 bg-secondary/30">
               <Image 
@@ -115,7 +117,6 @@ export default function ProductDetailPage() {
             </div>
           </div>
 
-          {/* Details */}
           <div className="flex flex-col">
             <div className="mb-6 space-y-2">
               <div className="flex items-center gap-2 text-primary font-bold uppercase tracking-widest text-xs">
@@ -169,7 +170,6 @@ export default function ProductDetailPage() {
           </div>
         </div>
 
-        {/* Product Info Tabs */}
         <Tabs defaultValue="reviews" className="w-full">
           <TabsList className="w-full justify-start bg-transparent border-b border-border rounded-none h-14 gap-8">
             <TabsTrigger value="details" className="data-[state=active]:bg-transparent data-[state=active]:text-gold data-[state=active]:border-b-2 border-gold rounded-none uppercase text-xs tracking-widest font-bold">Product Details</TabsTrigger>
@@ -203,7 +203,6 @@ export default function ProductDetailPage() {
                 ))}
               </div>
 
-              {/* AI Summary Sidebar */}
               <div className="space-y-6">
                 <Card className="glass-morphism border-primary/20 bg-primary/5">
                   <CardHeader className="flex flex-row items-center gap-2 pb-2">

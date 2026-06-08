@@ -1,6 +1,7 @@
 
 "use client"
 
+import { useMemo, useState } from "react"
 import { Navbar } from "@/components/layout/Navbar"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -20,22 +21,27 @@ import { useFirestore, useCollection, useUser, useDoc } from "@/firebase"
 import { collection, query, where, orderBy, doc } from "firebase/firestore"
 import { format } from "date-fns"
 import Link from "next/link"
-import { useState } from "react"
+import Image from "next/image"
 
 export default function CustomerDashboard() {
   const { user } = useUser()
   const db = useFirestore()
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
   
-  const ordersQuery = db && user ? query(
-    collection(db, "orders"),
-    where("customerId", "==", user.uid),
-    orderBy("createdAt", "desc")
-  ) : null
+  const ordersQuery = useMemo(() => (
+    db && user ? query(
+      collection(db, "orders"),
+      where("customerId", "==", user.uid),
+      orderBy("createdAt", "desc")
+    ) : null
+  ), [db, user])
 
   const { data: orders, loading } = useCollection<any>(ordersQuery)
   
-  const userProfileRef = db && user ? doc(db, "users", user.uid) : null
+  const userProfileRef = useMemo(() => (
+    db && user ? doc(db, "users", user.uid) : null
+  ), [db, user])
+
   const { data: profile } = useDoc<any>(userProfileRef)
 
   const selectedOrder = orders?.find((o: any) => o.id === selectedOrderId)
@@ -76,7 +82,6 @@ export default function CustomerDashboard() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Order History */}
           <div className="lg:col-span-8 space-y-6">
             <div className="flex items-center justify-between">
               <h2 className="font-headline text-2xl text-white italic">Order History & Tracking</h2>
@@ -137,7 +142,6 @@ export default function CustomerDashboard() {
                         </div>
                       </div>
 
-                      {/* Expanded Tracking Detail */}
                       {selectedOrderId === order.id && (
                         <div className="mt-8 pt-8 border-t border-white/5 animate-in slide-in-from-top-4 duration-300">
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
@@ -202,7 +206,6 @@ export default function CustomerDashboard() {
             )}
           </div>
 
-          {/* Sidebar */}
           <div className="lg:col-span-4 space-y-8">
             <Card className="bg-secondary/30 border-white/5 overflow-hidden glass-morphism">
               <CardHeader className="pb-4">

@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { Navbar } from "@/components/layout/Navbar"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -47,10 +47,14 @@ export default function AdminDashboard() {
   
   const ADMIN_EMAIL = "pbeypi71@gmail.com"
 
-  const productsQuery = db ? query(collection(db, "products"), orderBy("createdAt", "desc")) : null
+  const productsQuery = useMemo(() => (
+    db ? query(collection(db, "products"), orderBy("createdAt", "desc")) : null
+  ), [db])
   const { data: products } = useCollection<any>(productsQuery)
 
-  const ordersQuery = db ? query(collection(db, "orders"), orderBy("createdAt", "desc")) : null
+  const ordersQuery = useMemo(() => (
+    db ? query(collection(db, "orders"), orderBy("createdAt", "desc")) : null
+  ), [db])
   const { data: orders } = useCollection<any>(ordersQuery)
 
   const [isAdding, setIsAdding] = useState(false)

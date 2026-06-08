@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState } from "react"
+import { useState, useMemo } from "react"
 import { Navbar } from "@/components/layout/Navbar"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -13,9 +13,12 @@ import Link from "next/link"
 
 export default function ShopPage() {
   const db = useFirestore()
-  const { data: products, loading } = useCollection<any>(
+  
+  const productsQuery = useMemo(() => (
     db ? collection(db, "products") : null
-  )
+  ), [db])
+
+  const { data: products, loading } = useCollection<any>(productsQuery)
 
   const [activeCategory, setActiveCategory] = useState("All")
   const categories = ["All", "T-Shirt", "Jeans", "Frock", "Kurta", "Kurti", "Suit", "Shoes", "Heels"]
@@ -115,7 +118,6 @@ export default function ShopPage() {
           </div>
         )}
 
-        {/* Expansive Marketplace Note */}
         {!loading && (
           <div className="mt-24 p-12 bg-primary/5 rounded-[3rem] border border-primary/10 text-center max-w-4xl mx-auto space-y-6">
             <Sparkles className="w-10 h-10 text-gold mx-auto" />
