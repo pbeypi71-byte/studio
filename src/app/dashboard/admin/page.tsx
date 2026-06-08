@@ -1,7 +1,8 @@
 
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { Navbar } from "@/components/layout/Navbar"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -13,16 +14,21 @@ import {
   Plus, 
   Package,
   Loader2,
-  Trash2
+  Trash2,
+  Lock
 } from "lucide-react"
-import { useFirestore, useCollection } from "@/firebase"
+import { useFirestore, useCollection, useUser } from "@/firebase"
 import { collection, addDoc, deleteDoc, doc, serverTimestamp } from "firebase/firestore"
 import { errorEmitter } from "@/firebase/error-emitter"
 import { FirestorePermissionError } from "@/firebase/errors"
 import Image from "next/image"
 
 export default function AdminDashboard() {
+  const { user, loading: userLoading } = useUser()
   const db = useFirestore()
+  const router = useRouter()
+  const ADMIN_EMAIL = "pbeypi71@gmail.com"
+
   const { data: products, loading: loadingProducts } = useCollection<any>(
     db ? collection(db, "products") : null
   )
@@ -37,6 +43,29 @@ export default function AdminDashboard() {
     stock: "50"
   })
 
+  useEffect(() => {
+    if (!userLoading && (!user || user.email !== ADMIN_EMAIL)) {
+      router.push("/login")
+    }
+  }, [user, userLoading, router])
+
+  if (userLoading) {
+    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="animate-spin text-gold" /></div>
+  }
+
+  if (!user || user.email !== ADMIN_EMAIL) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center space-y-4">
+          <Lock className="w-12 h-12 text-destructive mx-auto" />
+          <h1 className="text-2xl font-headline italic text-white">Access Forbidden</h1>
+          <p className="text-muted-foreground">Only the Supreme Admin can view this chamber.</p>
+          <Button onClick={() => router.push("/")} variant="outline">Return Home</Button>
+        </div>
+      </div>
+    )
+  }
+
   const handleAddProduct = () => {
     if (!db) return
     setIsAdding(true)
@@ -45,6 +74,7 @@ export default function AdminDashboard() {
       ...formData,
       price: parseFloat(formData.price),
       stock: parseInt(formData.stock),
+      sellerId: user.uid,
       createdAt: serverTimestamp()
     }
 
@@ -90,7 +120,7 @@ export default function AdminDashboard() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Add Product Form */}
-          <Card className="bg-secondary/30 border-white/5 h-fit">
+          <Card className="bg-secondary/30 border-white/5 h-fit glass-morphism">
             <CardHeader>
               <CardTitle className="font-headline text-2xl italic text-white">Add New Product</CardTitle>
               <CardDescription>Populate the royal marketplace</CardDescription>
@@ -133,7 +163,7 @@ export default function AdminDashboard() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Image URL (from Picsum or Unsplash)</Label>
+                <Label>Image URL</Label>
                 <Input 
                   value={formData.imageUrl}
                   onChange={e => setFormData({...formData, imageUrl: e.target.value})}
@@ -168,9 +198,9 @@ export default function AdminDashboard() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {products?.map((p: any) => (
-                  <Card key={p.id} className="bg-secondary/30 border-white/5 flex overflow-hidden group">
+                  <Card key={p.id} className="bg-secondary/30 border-white/5 flex overflow-hidden group glass-morphism">
                     <div className="relative w-24 h-full bg-muted">
-                      <Image src={p.imageUrl} alt={p.name} fill className="object-cover" />
+                      {p.imageUrl && <Image src={p.imageUrl} alt={p.name} fill className="object-cover" />}
                     </div>
                     <CardContent className="p-4 flex-1 flex flex-col justify-between">
                       <div>

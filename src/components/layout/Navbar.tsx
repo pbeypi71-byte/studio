@@ -2,7 +2,8 @@
 "use client"
 
 import Link from "next/link"
-import { Search, ShoppingBag, User, Heart, Menu, Sparkles } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { Search, ShoppingBag, User, Heart, Menu, Sparkles, LogOut } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -11,8 +12,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useUser, useAuth } from "@/firebase"
+import { signOut } from "firebase/auth"
 
 export function Navbar() {
+  const { user, loading } = useUser()
+  const auth = useAuth()
+  const router = useRouter()
+
+  const handleSignOut = async () => {
+    if (auth) {
+      await signOut(auth)
+      router.push("/")
+    }
+  }
+
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-border glass-morphism">
       <div className="container mx-auto px-4 h-20 flex items-center justify-between">
@@ -60,33 +74,38 @@ export function Navbar() {
               </Link>
             </Button>
             
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <User className="w-5 h-5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 glass-morphism mt-2">
-                <div className="px-2 py-1.5 mb-1">
-                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-widest">Dashboards</p>
-                </div>
-                <DropdownMenuItem asChild>
-                  <Link href="/dashboard/customer">My Orders</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/dashboard/customer/wallet">My Wallet</Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/dashboard/seller">Seller Portal</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/dashboard/admin">Administration</Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>Sign Out</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon">
+                    <User className="w-5 h-5 text-gold" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56 glass-morphism mt-2">
+                  <div className="px-2 py-1.5 mb-1">
+                    <p className="text-xs font-bold text-white uppercase truncate">{user.displayName || user.email}</p>
+                    <p className="text-[8px] tracking-widest text-muted-foreground uppercase">Royal Member</p>
+                  </div>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard/customer">Customer Dashboard</Link>
+                  </DropdownMenuItem>
+                  {user.email === "pbeypi71@gmail.com" && (
+                    <DropdownMenuItem asChild>
+                      <Link href="/dashboard/admin">Admin Dashboard</Link>
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
+                    <LogOut className="w-4 h-4 mr-2" /> Sign Out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button className="gold-gradient text-background font-bold text-xs px-6 rounded-full" asChild>
+                <Link href="/login">Sign In</Link>
+              </Button>
+            )}
 
             <Button variant="ghost" size="icon" className="lg:hidden">
               <Menu className="w-5 h-5" />
