@@ -15,23 +15,26 @@ import {
   Package,
   Loader2,
   Trash2,
-  Lock
+  Lock,
+  Image as ImageIcon,
+  CheckCircle2
 } from "lucide-react"
 import { useFirestore, useCollection, useUser } from "@/firebase"
-import { collection, addDoc, deleteDoc, doc, serverTimestamp } from "firebase/firestore"
+import { collection, addDoc, deleteDoc, doc, serverTimestamp, query, orderBy } from "firebase/firestore"
 import { errorEmitter } from "@/firebase/error-emitter"
 import { FirestorePermissionError } from "@/firebase/errors"
 import Image from "next/image"
+import { useToast } from "@/hooks/use-toast"
 
 export default function AdminDashboard() {
   const { user, loading: userLoading } = useUser()
   const db = useFirestore()
   const router = useRouter()
+  const { toast } = useToast()
   const ADMIN_EMAIL = "pbeypi71@gmail.com"
 
-  const { data: products, loading: loadingProducts } = useCollection<any>(
-    db ? collection(db, "products") : null
-  )
+  const productsQuery = db ? query(collection(db, "products"), orderBy("createdAt", "desc")) : null
+  const { data: products, loading: loadingProducts } = useCollection<any>(productsQuery)
 
   const [isAdding, setIsAdding] = useState(false)
   const [formData, setFormData] = useState({
@@ -67,7 +70,15 @@ export default function AdminDashboard() {
   }
 
   const handleAddProduct = () => {
-    if (!db) return
+    if (!db || !formData.name || !formData.price || !formData.imageUrl) {
+      toast({
+        variant: "destructive",
+        title: "Incomplete Details",
+        description: "Please provide all essential product information."
+      })
+      return
+    }
+
     setIsAdding(true)
 
     const productData = {
@@ -82,6 +93,10 @@ export default function AdminDashboard() {
       .then(() => {
         setIsAdding(false)
         setFormData({ name: "", description: "", price: "", imageUrl: "", category: "T-Shirt", stock: "50" })
+        toast({
+          title: "Product Listed",
+          description: `${formData.name} has been added to the marketplace.`,
+        })
       })
       .catch(async (err) => {
         const error = new FirestorePermissionError({
@@ -94,16 +109,23 @@ export default function AdminDashboard() {
       })
   }
 
-  const handleDeleteProduct = (id: string) => {
+  const handleDeleteProduct = (id: string, name: string) => {
     if (!db) return
     const docRef = doc(db, "products", id)
-    deleteDoc(docRef).catch(async () => {
-      const error = new FirestorePermissionError({
-        path: docRef.path,
-        operation: "delete"
+    deleteDoc(docRef)
+      .then(() => {
+        toast({
+          title: "Product Removed",
+          description: `${name} has been taken off the shelves.`,
+        })
       })
-      errorEmitter.emit("permission-error", error)
-    })
+      .catch(async () => {
+        const error = new FirestorePermissionError({
+          path: docRef.path,
+          operation: "delete"
+        })
+        errorEmitter.emit("permission-error", error)
+      })
   }
 
   return (
@@ -113,110 +135,134 @@ export default function AdminDashboard() {
       <main className="container mx-auto px-4 py-12">
         <div className="flex justify-between items-center mb-12">
           <div>
-            <h1 className="font-headline text-4xl text-white italic">Royal Inventory Management</h1>
-            <p className="text-muted-foreground uppercase tracking-widest text-xs mt-1">Admin Control Panel</p>
+            <h1 className="font-headline text-4xl text-white italic">Royal Inventory Command</h1>
+            <p className="text-muted-foreground uppercase tracking-widest text-[10px] mt-1">Managed by: {user.email}</p>
+          </div>
+          <div className="bg-primary/10 border border-primary/20 px-4 py-2 rounded-full flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-gold" />
+            <span className="text-[10px] text-gold font-bold uppercase tracking-widest">Admin Authenticated</span>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Add Product Form */}
-          <Card className="bg-secondary/30 border-white/5 h-fit glass-morphism">
+          <Card className="bg-secondary/30 border-white/5 h-fit glass-morphism sticky top-24">
             <CardHeader>
-              <CardTitle className="font-headline text-2xl italic text-white">Add New Product</CardTitle>
-              <CardDescription>Populate the royal marketplace</CardDescription>
+              <CardTitle className="font-headline text-2xl italic text-white flex items-center gap-2">
+                <Plus className="w-5 h-5 text-gold" />
+                Add New Treasure
+              </CardTitle>
+              <CardDescription className="text-[10px] uppercase tracking-widest">Populate the marketplace</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label>Product Name</Label>
+                <Label className="text-xs uppercase tracking-widest">Product Name</Label>
                 <Input 
                   value={formData.name}
                   onChange={e => setFormData({...formData, name: e.target.value})}
-                  className="bg-background border-white/10"
+                  className="bg-background border-white/10 focus:border-gold/50"
+                  placeholder="e.g. Imperial Silk Kurta"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Price (₹)</Label>
+                  <Label className="text-xs uppercase tracking-widest">Price (₹)</Label>
                   <Input 
                     type="number"
                     value={formData.price}
                     onChange={e => setFormData({...formData, price: e.target.value})}
                     className="bg-background border-white/10"
+                    placeholder="2999"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Category</Label>
+                  <Label className="text-xs uppercase tracking-widest">Category</Label>
                   <select 
                     value={formData.category}
                     onChange={e => setFormData({...formData, category: e.target.value})}
-                    className="flex h-10 w-full rounded-md border border-white/10 bg-background px-3 py-2 text-sm"
+                    className="flex h-10 w-full rounded-md border border-white/10 bg-background px-3 py-2 text-sm outline-none focus:border-gold/50"
                   >
-                    <option>T-Shirt</option>
-                    <option>Jeans</option>
-                    <option>Frock</option>
-                    <option>Kurta</option>
-                    <option>Kurti</option>
-                    <option>Suit</option>
-                    <option>Shoes</option>
-                    <option>Heels</option>
+                    {["T-Shirt", "Jeans", "Frock", "Kurta", "Kurti", "Suit", "Shoes", "Heels"].map(cat => (
+                      <option key={cat} value={cat}>{cat}</option>
+                    ))}
                   </select>
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Image URL</Label>
-                <Input 
-                  value={formData.imageUrl}
-                  onChange={e => setFormData({...formData, imageUrl: e.target.value})}
-                  placeholder="https://picsum.photos/seed/1/600/800"
-                  className="bg-background border-white/10"
-                />
+                <Label className="text-xs uppercase tracking-widest">Image URL</Label>
+                <div className="relative">
+                  <ImageIcon className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                  <Input 
+                    value={formData.imageUrl}
+                    onChange={e => setFormData({...formData, imageUrl: e.target.value})}
+                    placeholder="https://picsum.photos/seed/..."
+                    className="bg-background border-white/10 pl-10"
+                  />
+                </div>
               </div>
               <div className="space-y-2">
-                <Label>Description</Label>
+                <Label className="text-xs uppercase tracking-widest">Description</Label>
                 <Textarea 
                   value={formData.description}
                   onChange={e => setFormData({...formData, description: e.target.value})}
-                  className="bg-background border-white/10"
+                  className="bg-background border-white/10 min-h-[100px]"
+                  placeholder="Describe the royal quality..."
                 />
               </div>
               <Button 
                 onClick={handleAddProduct}
                 disabled={isAdding}
-                className="w-full gold-gradient text-background font-bold"
+                className="w-full gold-gradient text-background font-bold h-12 rounded-xl"
               >
                 {isAdding ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
-                List Product
+                List on Bazzaar
               </Button>
             </CardContent>
           </Card>
 
           {/* Current Inventory */}
           <div className="lg:col-span-2 space-y-6">
-            <h2 className="font-headline text-2xl text-white italic">Current Marketplace Selection</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="font-headline text-2xl text-white italic">Current Marketplace Selection</h2>
+              <span className="text-[10px] text-muted-foreground uppercase tracking-widest bg-white/5 px-3 py-1 rounded-full">{products?.length || 0} Products Total</span>
+            </div>
+            
             {loadingProducts ? (
-              <div className="flex justify-center p-12"><Loader2 className="w-8 h-8 animate-spin text-gold" /></div>
+              <div className="flex flex-col items-center justify-center p-24 space-y-4">
+                <Loader2 className="w-8 h-8 animate-spin text-gold" />
+                <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Summoning inventory...</p>
+              </div>
+            ) : products?.length === 0 ? (
+              <div className="text-center py-24 border border-dashed border-white/10 rounded-3xl">
+                <Package className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-20" />
+                <p className="text-muted-foreground italic">The royal treasury is currently empty.</p>
+              </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {products?.map((p: any) => (
-                  <Card key={p.id} className="bg-secondary/30 border-white/5 flex overflow-hidden group glass-morphism">
-                    <div className="relative w-24 h-full bg-muted">
-                      {p.imageUrl && <Image src={p.imageUrl} alt={p.name} fill className="object-cover" />}
+                  <Card key={p.id} className="bg-secondary/30 border-white/5 flex overflow-hidden group glass-morphism hover:border-gold/20 transition-all">
+                    <div className="relative w-28 h-full bg-muted shrink-0 overflow-hidden">
+                      {p.imageUrl ? (
+                        <Image src={p.imageUrl} alt={p.name} fill className="object-cover group-hover:scale-110 transition-transform duration-500" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center"><ImageIcon className="w-6 h-6 text-muted-foreground" /></div>
+                      )}
                     </div>
                     <CardContent className="p-4 flex-1 flex flex-col justify-between">
                       <div>
-                        <div className="flex justify-between items-start">
+                        <div className="flex justify-between items-start gap-2">
                           <h4 className="font-bold text-white text-sm line-clamp-1">{p.name}</h4>
-                          <span className="text-[10px] text-gold uppercase tracking-widest">{p.category}</span>
+                          <span className="text-[8px] text-gold bg-gold/10 border border-gold/20 px-2 py-0.5 rounded-full uppercase tracking-widest font-bold whitespace-nowrap">{p.category}</span>
                         </div>
-                        <p className="text-xs text-muted-foreground line-clamp-2 mt-1">{p.description}</p>
+                        <p className="text-[10px] text-muted-foreground line-clamp-2 mt-1 leading-relaxed">{p.description}</p>
                       </div>
-                      <div className="flex justify-between items-center mt-2">
-                        <span className="font-bold text-white italic text-sm">₹{p.price}</span>
+                      <div className="flex justify-between items-center mt-4">
+                        <span className="font-bold text-white italic text-base">₹{p.price}</span>
                         <Button 
                           variant="ghost" 
                           size="icon" 
-                          onClick={() => handleDeleteProduct(p.id)}
-                          className="text-destructive hover:bg-destructive/10"
+                          onClick={() => handleDeleteProduct(p.id, p.name)}
+                          className="text-destructive hover:bg-destructive/10 h-8 w-8 rounded-full"
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>
