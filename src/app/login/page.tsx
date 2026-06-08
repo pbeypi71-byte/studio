@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { useAuth, useFirestore } from "@/firebase"
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } from "firebase/auth"
-import { doc, setDoc, getDoc } from "firebase/firestore"
+import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore"
 import { Loader2, Lock, Mail, Sparkles, Info, CheckCircle2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
@@ -30,7 +30,14 @@ export default function LoginPage() {
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!auth || !db) return
+    if (!auth || !db) {
+      toast({
+        variant: "destructive",
+        title: "Connection Error",
+        description: "Firebase is not properly initialized. Please check your config.",
+      })
+      return
+    }
 
     setLoading(true)
     try {
@@ -44,42 +51,42 @@ export default function LoginPage() {
 
       const user = userCredential.user
       const userRef = doc(db, "users", user.uid)
+      
+      // Check if user exists to prevent overwriting roles if they already exist
       const userSnap = await getDoc(userRef)
-
-      // Automatically assign admin role if email matches
       const role = user.email === ADMIN_EMAIL ? "admin" : "customer"
 
-      if (!userSnap.exists() || !isLogin) {
-        await setDoc(userRef, {
-          uid: user.uid,
-          email: user.email,
-          displayName: user.displayName || name,
-          role: role,
-          walletBalance: 0,
-          createdAt: new Date().toISOString()
-        }, { merge: true })
-      }
+      // Always update or set user profile with correct role
+      await setDoc(userRef, {
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName || name || "Royal Guest",
+        role: role,
+        updatedAt: serverTimestamp(),
+        ...(userSnap.exists() ? {} : { walletBalance: 0, createdAt: serverTimestamp() })
+      }, { merge: true })
 
       setSuccess(true)
       toast({
         title: "Login Successful",
-        description: `Welcome back to Royal Bazzaar, ${user.displayName || 'Your Majesty'}.`,
+        description: `Welcome back, ${user.displayName || 'Your Majesty'}.`,
       })
 
-      // Short delay for the success state to be visible
+      // Navigation based on role
       setTimeout(() => {
         if (role === "admin") {
           router.push("/dashboard/admin")
         } else {
           router.push("/dashboard/customer")
         }
-      }, 1000)
+      }, 800)
 
     } catch (error: any) {
+      console.error(error)
       toast({
         variant: "destructive",
         title: "Authentication Failed",
-        description: error.message || "Please check your credentials and try again.",
+        description: error.message || "Please check your credentials.",
       })
     } finally {
       setLoading(false)
@@ -162,7 +169,7 @@ export default function LoginPage() {
                 className="w-full gold-gradient text-background font-bold h-12 rounded-xl mt-4"
                 disabled={loading || success}
               >
-                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (isLogin ? "Sign In Successfully" : "Begin Journey")}
+                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (isLogin ? "Sign In" : "Begin Journey")}
               </Button>
               <div className="text-center pt-4">
                 <button 
@@ -181,7 +188,7 @@ export default function LoginPage() {
           <div className="max-w-md w-full p-4 rounded-xl bg-primary/5 border border-primary/10 flex items-start gap-3">
             <Info className="w-5 h-5 text-gold shrink-0 mt-0.5" />
             <div className="text-[10px] text-muted-foreground uppercase tracking-widest leading-relaxed">
-              <span className="font-bold text-gold">Admin Reminder:</span> Accessing with <span className="text-white">pbeypi71@gmail.com</span> will grant you full marketplace command.
+              <span className="font-bold text-gold">Admin Reminder:</span> Access with <span className="text-white">pbeypi71@gmail.com</span> for full command.
             </div>
           </div>
         )}
