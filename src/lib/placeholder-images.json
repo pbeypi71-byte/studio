@@ -7,28 +7,52 @@
       "imageHint": "luxury fashion"
     },
     {
-      "id": "product-1",
-      "description": "Gold trimmed premium silk dress",
-      "imageUrl": "https://picsum.photos/seed/dress-1/600/800",
-      "imageHint": "gold dress"
+      "id": "cat-tshirt",
+      "description": "Premium Cotton T-Shirt",
+      "imageUrl": "https://picsum.photos/seed/tshirt/600/800",
+      "imageHint": "premium tshirt"
     },
     {
-      "id": "product-2",
-      "description": "Handcrafted leather accessories",
-      "imageUrl": "https://picsum.photos/seed/leather-1/600/800",
-      "imageHint": "luxury bag"
+      "id": "cat-jeans",
+      "description": "Designer Denim Jeans",
+      "imageUrl": "https://picsum.photos/seed/jeans/600/800",
+      "imageHint": "designer jeans"
     },
     {
-      "id": "product-3",
-      "description": "Luxury timepiece for him",
-      "imageUrl": "https://picsum.photos/seed/watch-1/600/800",
-      "imageHint": "luxury watch"
+      "id": "cat-frock",
+      "description": "Elegant Floral Frock",
+      "imageUrl": "https://picsum.photos/seed/frock/600/800",
+      "imageHint": "elegant frock"
     },
     {
-      "id": "product-4",
-      "description": "Elegant evening gown",
-      "imageUrl": "https://picsum.photos/seed/gown-1/600/800",
-      "imageHint": "evening gown"
+      "id": "cat-kurta",
+      "description": "Traditional Royal Kurta",
+      "imageUrl": "https://picsum.photos/seed/kurta/600/800",
+      "imageHint": "royal kurta"
+    },
+    {
+      "id": "cat-kurti",
+      "description": "Chic Embroidered Kurti",
+      "imageUrl": "https://picsum.photos/seed/kurti/600/800",
+      "imageHint": "embroidered kurti"
+    },
+    {
+      "id": "cat-suit",
+      "description": "Besoke Luxury Suit",
+      "imageUrl": "https://picsum.photos/seed/suit/600/800",
+      "imageHint": "bespoke suit"
+    },
+    {
+      "id": "cat-shoes",
+      "description": "Premium Leather Sneakers",
+      "imageUrl": "https://picsum.photos/seed/sneakers/600/800",
+      "imageHint": "luxury sneakers"
+    },
+    {
+      "id": "cat-heels",
+      "description": "Designer Stiletto Heels",
+      "imageUrl": "https://picsum.photos/seed/heels/600/800",
+      "imageHint": "stiletto heels"
     },
     {
       "id": "seller-avatar-1",
