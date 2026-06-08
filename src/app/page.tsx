@@ -1,13 +1,15 @@
+
 import Image from "next/image"
 import Link from "next/link"
 import { Navbar } from "@/components/layout/Navbar"
 import { Button } from "@/components/ui/button"
-import { Sparkles, ArrowRight, ShieldCheck, Zap, Globe, Heart, ShoppingBag, ExternalLink, Mail } from "lucide-react"
+import { Sparkles, ArrowRight, ShieldCheck, Zap, Globe, Heart, ShoppingBag, ExternalLink, Mail, Star } from "lucide-react"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find(img => img.id === "hero-fashion")
   const categories = PlaceHolderImages.filter(img => img.id.startsWith("cat-"))
+  const featuredProducts = PlaceHolderImages.filter(img => img.id.startsWith("product-")).slice(0, 8)
 
   const partners = [
     { 
@@ -75,7 +77,7 @@ export default function Home() {
             </p>
             <div className="flex flex-wrap gap-4 pt-4">
               <Button size="lg" className="gold-gradient text-background font-bold text-base px-8 h-14 rounded-full hover:scale-105 transition-transform" asChild>
-                <Link href="#categories">Start Shopping</Link>
+                <Link href="/shop">Start Shopping</Link>
               </Button>
               <Button size="lg" variant="outline" className="border-gold text-gold font-bold text-base px-8 h-14 rounded-full hover:bg-gold/10" asChild>
                 <Link href="/stylist">Consult AI Stylist</Link>
@@ -117,38 +119,32 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Featured Categories */}
-      <section id="categories" className="py-24">
+      {/* Featured Collection Grid */}
+      <section className="py-24 bg-background">
         <div className="container mx-auto px-4">
           <div className="flex items-end justify-between mb-12">
             <div>
-              <h2 className="font-headline text-4xl text-white mb-2 italic">Royal Categories</h2>
-              <p className="text-muted-foreground tracking-widest uppercase text-xs">Explore Our Finest Selections</p>
+              <h2 className="font-headline text-4xl text-white mb-2 italic">The Royal Collection</h2>
+              <p className="text-muted-foreground tracking-widest uppercase text-xs">A Global Selection of All Items</p>
             </div>
-            <Link href="/shop" className="text-primary hover:underline flex items-center gap-1 group">
-              View All <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            <Link href="/shop" className="text-primary hover:underline flex items-center gap-1 group font-bold uppercase text-[10px] tracking-widest">
+              Explore All <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
             {categories.map((item, idx) => (
-              <Link key={idx} href={`/shop?category=${item.id.replace('cat-', '')}`} className="group space-y-4">
-                <div className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-white/5 bg-muted">
-                  <Image 
-                    src={item.imageUrl} 
-                    alt={item.description}
-                    fill
-                    className="object-cover group-hover:scale-110 transition-transform duration-700"
-                    data-ai-hint={item.imageHint}
-                  />
-                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors" />
-                  <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <ShoppingBag className="w-8 h-8 text-gold mb-2" />
-                    <span className="text-white font-bold uppercase tracking-tighter text-sm">Shop {item.description.split(' ').pop()}</span>
-                  </div>
-                </div>
-                <div className="text-center">
-                  <h3 className="text-sm font-bold text-white uppercase tracking-widest group-hover:text-gold transition-colors">{item.description}</h3>
+              <Link key={idx} href={`/shop?category=${item.id.replace('cat-', '')}`} className="group relative aspect-[3/4] overflow-hidden rounded-2xl border border-white/5 bg-secondary/30">
+                <Image 
+                  src={item.imageUrl} 
+                  alt={item.description}
+                  fill
+                  className="object-cover group-hover:scale-110 transition-transform duration-700"
+                  data-ai-hint={item.imageHint}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-6">
+                  <span className="text-[10px] text-gold font-bold uppercase tracking-widest mb-1">Explore</span>
+                  <h3 className="text-white font-headline text-xl italic group-hover:text-gold transition-colors">{item.description}</h3>
                 </div>
               </Link>
             ))}
@@ -157,7 +153,7 @@ export default function Home() {
       </section>
 
       {/* Trust Badges */}
-      <section className="py-20 border-t border-border">
+      <section className="py-20 border-t border-border bg-secondary/10">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
             <div className="space-y-4 flex flex-col items-center">
