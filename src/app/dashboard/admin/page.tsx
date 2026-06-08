@@ -65,7 +65,7 @@ export default function AdminDashboard() {
     description: "",
     price: "",
     imageUrl: "",
-    category: "T-Shirt",
+    category: "Masala Tree Plan",
     stock: "50"
   })
 
@@ -130,7 +130,7 @@ export default function AdminDashboard() {
     addDoc(collection(db, "products"), productData)
       .then(() => {
         setIsAdding(false)
-        setFormData({ name: "", description: "", price: "", imageUrl: "", category: "T-Shirt", stock: "50" })
+        setFormData({ name: "", description: "", price: "", imageUrl: "", category: "Masala Tree Plan", stock: "50" })
         toast({
           title: "Product Listed",
           description: `${formData.name} is now live.`,
@@ -265,7 +265,6 @@ export default function AdminDashboard() {
 
           <TabsContent value="inventory">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              {/* Add Product Form */}
               <Card className="lg:col-span-5 bg-secondary/30 border-white/5 h-fit glass-morphism sticky top-24">
                 <CardHeader>
                   <CardTitle className="font-headline text-2xl italic text-white flex items-center gap-2">
@@ -326,7 +325,7 @@ export default function AdminDashboard() {
                         onChange={e => setFormData({...formData, category: e.target.value})}
                         className="flex h-10 w-full rounded-md border border-white/10 bg-background px-3 py-2 text-sm outline-none"
                       >
-                        {["T-Shirt", "Jeans", "Frock", "Kurta", "Kurti", "Suit", "Shoes", "Heels"].map(cat => (
+                        {["Masala Tree Plan", "T-Shirt", "Jeans", "Frock", "Kurta", "Kurti", "Suit", "Shoes", "Heels"].map(cat => (
                           <option key={cat} value={cat}>{cat}</option>
                         ))}
                       </select>
@@ -359,7 +358,6 @@ export default function AdminDashboard() {
                 </CardContent>
               </Card>
 
-              {/* Inventory Management List */}
               <div className="lg:col-span-7 space-y-6">
                 <div className="flex items-center justify-between">
                   <h2 className="font-headline text-2xl text-white italic">Marketplace Inventory</h2>

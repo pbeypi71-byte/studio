@@ -25,6 +25,12 @@
       "imageHint": "elegant frock"
     },
     {
+      "id": "cat-masala-tree-plan",
+      "description": "Authentic Masala Tree Plan",
+      "imageUrl": "https://picsum.photos/seed/masala-tree/600/800",
+      "imageHint": "spice tree"
+    },
+    {
       "id": "cat-kurta",
       "description": "Traditional Royal Kurta",
       "imageUrl": "https://picsum.photos/seed/kurta/600/800",

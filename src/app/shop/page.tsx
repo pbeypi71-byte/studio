@@ -21,7 +21,7 @@ export default function ShopPage() {
   const { data: products, loading } = useCollection<any>(productsQuery)
 
   const [activeCategory, setActiveCategory] = useState("All")
-  const categories = ["All", "T-Shirt", "Jeans", "Frock", "Kurta", "Kurti", "Suit", "Shoes", "Heels"]
+  const categories = ["All", "Masala Tree Plan", "T-Shirt", "Jeans", "Frock", "Kurta", "Kurti", "Suit", "Shoes", "Heels"]
 
   const filteredProducts = products?.filter((p: any) => 
     activeCategory === "All" || p.category === activeCategory
@@ -64,7 +64,7 @@ export default function ShopPage() {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-32 space-y-4">
             <div className="w-12 h-12 border-2 border-primary border-t-transparent rounded-full" />
-            <p className="text-gold uppercase tracking-[0.4em] text-[10px] font-bold animate-pulse">Summoning All Treasures...</p>
+            <p className="text-gold uppercase tracking-[0.4em] text-[10px] font-bold">Summoning All Treasures...</p>
           </div>
         ) : filteredProducts?.length === 0 ? (
           <div className="text-center py-32 bg-secondary/20 rounded-[3rem] border border-dashed border-white/10">
