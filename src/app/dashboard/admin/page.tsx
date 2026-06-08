@@ -22,7 +22,8 @@ import {
   Wallet,
   Edit2,
   Save,
-  X
+  X,
+  Sparkles
 } from "lucide-react"
 import { useFirestore, useCollection, useUser } from "@/firebase"
 import { collection, addDoc, deleteDoc, doc, serverTimestamp, query, orderBy, updateDoc } from "firebase/firestore"
@@ -84,20 +85,12 @@ export default function AdminDashboard() {
   const handleCapture = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
-      if (file.size > 1024 * 1024 * 2) {
-        toast({
-          variant: "destructive",
-          title: "Image Too Large",
-          description: "Please select an image smaller than 2MB."
-        })
-        return
-      }
       const reader = new FileReader()
       reader.onloadend = () => {
         setFormData({ ...formData, imageUrl: reader.result as string })
         toast({
-          title: "Photo Captured",
-          description: "Royal image successfully attached."
+          title: "Capture Successful",
+          description: "Royal image saved to the form."
         })
       }
       reader.readAsDataURL(file)
@@ -130,7 +123,7 @@ export default function AdminDashboard() {
         setFormData({ name: "", description: "", price: "", imageUrl: "", category: "T-Shirt", stock: "50" })
         toast({
           title: "Product Listed",
-          description: `${formData.name} has been added to the marketplace.`,
+          description: `${formData.name} is now live.`,
         })
       })
       .catch(async (err) => {
@@ -152,8 +145,8 @@ export default function AdminDashboard() {
     updateDoc(docRef, { price: priceValue })
       .then(() => {
         toast({
-          title: "Price Updated",
-          description: "The royal treasury has adjusted the value."
+          title: "Price Adjusted",
+          description: "Valuation updated successfully."
         })
         setEditingId(null)
         setNewPrice("")
@@ -174,8 +167,8 @@ export default function AdminDashboard() {
     deleteDoc(docRef)
       .then(() => {
         toast({
-          title: "Product Removed",
-          description: `${name} has been taken off the shelves.`,
+          title: "Treasure Removed",
+          description: `${name} taken off shelves.`,
         })
       })
       .catch(async () => {
@@ -188,7 +181,7 @@ export default function AdminDashboard() {
   }
 
   const totalRevenue = orders?.reduce((sum: number, order: any) => sum + (order.totalAmount || 0), 0) || 0
-  const platformCommission = totalRevenue * 0.1 // 10% commission
+  const platformCommission = totalRevenue * 0.1
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -197,7 +190,7 @@ export default function AdminDashboard() {
       <main className="container mx-auto px-4 py-12">
         <div className="flex justify-between items-center mb-12">
           <div>
-            <h1 className="font-headline text-4xl text-white italic">Royal Command & Economics</h1>
+            <h1 className="font-headline text-4xl text-white italic leading-tight">Royal Command Center</h1>
             <p className="text-muted-foreground uppercase tracking-widest text-[10px] mt-1">Sovereign Control: {user.email}</p>
           </div>
           <div className="bg-primary/10 border border-primary/20 px-4 py-2 rounded-full flex items-center gap-2">
@@ -228,35 +221,63 @@ export default function AdminDashboard() {
           </Card>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Add Product Form */}
-          <Card className="bg-secondary/30 border-white/5 h-fit glass-morphism sticky top-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* Add Product Form - Side by Side Camera */}
+          <Card className="lg:col-span-5 bg-secondary/30 border-white/5 h-fit glass-morphism sticky top-24">
             <CardHeader>
               <CardTitle className="font-headline text-2xl italic text-white flex items-center gap-2">
                 <Plus className="w-5 h-5 text-gold" />
-                Add New Treasure
+                List New Treasure
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label className="text-xs uppercase tracking-widest">Product Name</Label>
-                <Input 
-                  value={formData.name}
-                  onChange={e => setFormData({...formData, name: e.target.value})}
-                  className="bg-background border-white/10"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-xs uppercase tracking-widest">Price (₹)</Label>
-                  <Input 
-                    type="number"
-                    value={formData.price}
-                    onChange={e => setFormData({...formData, price: e.target.value})}
-                    className="bg-background border-white/10"
-                  />
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label className="text-xs uppercase tracking-widest">Name</Label>
+                    <Input 
+                      value={formData.name}
+                      onChange={e => setFormData({...formData, name: e.target.value})}
+                      className="bg-background border-white/10"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs uppercase tracking-widest">Price (₹)</Label>
+                    <Input 
+                      type="number"
+                      value={formData.price}
+                      onChange={e => setFormData({...formData, price: e.target.value})}
+                      className="bg-background border-white/10"
+                    />
+                  </div>
                 </div>
+
+                {/* Instant Preview Section */}
                 <div className="space-y-2">
+                  <Label className="text-xs uppercase tracking-widest">Visual Preview</Label>
+                  <div className="relative aspect-square rounded-2xl border-2 border-dashed border-white/10 bg-background/50 flex flex-col items-center justify-center overflow-hidden group">
+                    {formData.imageUrl ? (
+                      <>
+                        <Image src={formData.imageUrl} alt="Preview" fill className="object-cover" />
+                        <button 
+                          onClick={() => setFormData({...formData, imageUrl: ""})}
+                          className="absolute top-2 right-2 p-1.5 bg-background/80 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <X className="w-4 h-4 text-white" />
+                        </button>
+                      </>
+                    ) : (
+                      <div className="text-center p-4">
+                        <Camera className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+                        <p className="text-[8px] uppercase tracking-widest text-muted-foreground">No capture detected</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <div className="flex-1 space-y-2">
                   <Label className="text-xs uppercase tracking-widest">Category</Label>
                   <select 
                     value={formData.category}
@@ -268,24 +289,14 @@ export default function AdminDashboard() {
                     ))}
                   </select>
                 </div>
-              </div>
-              
-              <div className="space-y-2">
-                <Label className="text-xs uppercase tracking-widest">Product Image</Label>
-                <div className="flex gap-2">
-                  <Input 
-                    value={formData.imageUrl.startsWith('data:') ? 'Captured image' : formData.imageUrl}
-                    onChange={e => setFormData({...formData, imageUrl: e.target.value})}
-                    placeholder="URL or capture..."
-                    className="bg-background border-white/10"
-                  />
+                <div className="flex-1 space-y-2">
+                  <Label className="text-xs uppercase tracking-widest">Capture Image</Label>
                   <Button 
                     variant="outline" 
-                    size="icon" 
-                    className="border-gold text-gold"
+                    className="w-full h-10 border-gold text-gold font-bold uppercase tracking-widest text-[10px]"
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    <Camera className="w-4 h-4" />
+                    <Camera className="w-4 h-4 mr-2" /> Launch Lens
                   </Button>
                   <input type="file" ref={fileInputRef} hidden accept="image/*" capture="environment" onChange={handleCapture} />
                 </div>
@@ -296,31 +307,36 @@ export default function AdminDashboard() {
                 <Textarea 
                   value={formData.description}
                   onChange={e => setFormData({...formData, description: e.target.value})}
-                  className="bg-background border-white/10"
+                  className="bg-background border-white/10 h-24"
                 />
               </div>
-              <Button onClick={handleAddProduct} disabled={isAdding} className="w-full gold-gradient text-background font-bold h-12 rounded-xl">
-                List on Bazzaar
+
+              <Button onClick={handleAddProduct} disabled={isAdding} className="w-full gold-gradient text-background font-bold h-12 rounded-xl text-xs uppercase tracking-[0.2em]">
+                Confirm Listing
               </Button>
             </CardContent>
           </Card>
 
           {/* Inventory Management */}
-          <div className="lg:col-span-2 space-y-6">
-            <h2 className="font-headline text-2xl text-white italic">Marketplace Inventory</h2>
+          <div className="lg:col-span-7 space-y-6">
+            <div className="flex items-center justify-between">
+              <h2 className="font-headline text-2xl text-white italic">Marketplace Inventory</h2>
+              <div className="flex items-center gap-2 text-gold">
+                <Sparkles className="w-4 h-4" />
+                <span className="text-[10px] font-bold uppercase tracking-widest">{products?.length || 0} items managed</span>
+              </div>
+            </div>
             
-            {loadingProducts ? (
-              <div className="flex justify-center p-12">Summoning...</div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {products?.map((p: any) => (
-                  <Card key={p.id} className="bg-secondary/30 border-white/5 flex overflow-hidden glass-morphism">
-                    <div className="relative w-24 h-full bg-muted shrink-0">
-                      {p.imageUrl && <Image src={p.imageUrl} alt={p.name} fill className="object-cover" />}
-                    </div>
-                    <CardContent className="p-4 flex-1">
-                      <div className="flex justify-between items-start mb-2">
-                        <h4 className="font-bold text-white text-sm truncate max-w-[120px]">{p.name}</h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {products?.map((p: any) => (
+                <Card key={p.id} className="bg-secondary/30 border-white/5 flex overflow-hidden glass-morphism hover:border-white/10 transition-all">
+                  <div className="relative w-28 h-full bg-muted shrink-0">
+                    {p.imageUrl && <Image src={p.imageUrl} alt={p.name} fill className="object-cover" />}
+                  </div>
+                  <CardContent className="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                      <div className="flex justify-between items-start mb-1">
+                        <h4 className="font-bold text-white text-sm truncate max-w-[150px]">{p.name}</h4>
                         <div className="flex gap-1">
                           {editingId === p.id ? (
                             <>
@@ -349,23 +365,24 @@ export default function AdminDashboard() {
                             value={newPrice} 
                             onChange={(e) => setNewPrice(e.target.value)}
                             className="h-8 text-xs bg-background border-white/10 text-white"
+                            autoFocus
                           />
                         </div>
                       ) : (
-                        <p className="text-gold font-bold italic mb-2">₹{p.price}</p>
+                        <p className="text-xl font-headline text-gold italic mb-3">₹{p.price}</p>
                       )}
-                      
-                      <div className="flex justify-between items-center">
-                        <span className="text-[8px] uppercase tracking-widest text-muted-foreground bg-white/5 px-2 py-0.5 rounded-full">{p.category}</span>
-                        <Button variant="ghost" size="icon" onClick={() => handleDeleteProduct(p.id, p.name)} className="text-destructive h-8 w-8 rounded-full">
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
+                    </div>
+                    
+                    <div className="flex justify-between items-center mt-2">
+                      <span className="text-[8px] uppercase tracking-widest text-muted-foreground bg-white/5 px-3 py-1 rounded-full border border-white/5">{p.category}</span>
+                      <Button variant="ghost" size="icon" onClick={() => handleDeleteProduct(p.id, p.name)} className="text-destructive/50 hover:text-destructive h-8 w-8 rounded-full transition-colors">
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </div>
         </div>
       </main>
