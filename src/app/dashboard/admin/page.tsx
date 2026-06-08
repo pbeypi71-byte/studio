@@ -42,7 +42,7 @@ export default function AdminDashboard() {
   const ADMIN_EMAIL = "pbeypi71@gmail.com"
 
   const productsQuery = db ? query(collection(db, "products"), orderBy("createdAt", "desc")) : null
-  const { data: products, loading: loadingProducts } = useCollection<any>(productsQuery)
+  const { data: products } = useCollection<any>(productsQuery)
 
   const ordersQuery = db ? collection(db, "orders") : null
   const { data: orders } = useCollection<any>(ordersQuery)
