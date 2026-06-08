@@ -1,3 +1,46 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-fashion",
+      "description": "High-end luxury fashion model on a dark background",
+      "imageUrl": "https://picsum.photos/seed/royal-hero/1920/1080",
+      "imageHint": "luxury fashion"
+    },
+    {
+      "id": "product-1",
+      "description": "Gold trimmed premium silk dress",
+      "imageUrl": "https://picsum.photos/seed/dress-1/600/800",
+      "imageHint": "gold dress"
+    },
+    {
+      "id": "product-2",
+      "description": "Handcrafted leather accessories",
+      "imageUrl": "https://picsum.photos/seed/leather-1/600/800",
+      "imageHint": "luxury bag"
+    },
+    {
+      "id": "product-3",
+      "description": "Luxury timepiece for him",
+      "imageUrl": "https://picsum.photos/seed/watch-1/600/800",
+      "imageHint": "luxury watch"
+    },
+    {
+      "id": "product-4",
+      "description": "Elegant evening gown",
+      "imageUrl": "https://picsum.photos/seed/gown-1/600/800",
+      "imageHint": "evening gown"
+    },
+    {
+      "id": "seller-avatar-1",
+      "description": "Professional luxury brand representative",
+      "imageUrl": "https://picsum.photos/seed/seller-1/200/200",
+      "imageHint": "professional man"
+    },
+    {
+      "id": "customer-avatar-1",
+      "description": "Premium customer portrait",
+      "imageUrl": "https://picsum.photos/seed/customer-1/200/200",
+      "imageHint": "fashion woman"
+    }
+  ]
 }
