@@ -3,7 +3,7 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Search, ShoppingBag, User, Heart, Menu, Sparkles, LogOut } from "lucide-react"
+import { Search, ShoppingBag, User, Heart, Menu, Sparkles, LogOut, ChevronDown, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -43,8 +43,30 @@ export function Navbar() {
 
           <div className="hidden lg:flex items-center gap-6 text-sm font-medium uppercase tracking-wider text-muted-foreground">
             <Link href="/shop" className="hover:text-primary transition-colors">Shop</Link>
-            <Link href="/shop?cat=men" className="hover:text-primary transition-colors">Men</Link>
-            <Link href="/shop?cat=women" className="hover:text-primary transition-colors">Women</Link>
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex items-center gap-1 hover:text-primary transition-colors outline-none">
+                Marketplaces <ChevronDown className="w-3 h-3" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="glass-morphism border-white/10">
+                <DropdownMenuItem asChild>
+                  <a href="https://amazon.in" target="_blank" className="flex items-center gap-2">
+                    Amazon <ExternalLink className="w-3 h-3" />
+                  </a>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <a href="https://flipkart.com" target="_blank" className="flex items-center gap-2">
+                    Flipkart <ExternalLink className="w-3 h-3" />
+                  </a>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <a href="https://meesho.com" target="_blank" className="flex items-center gap-2">
+                    Meesho <ExternalLink className="w-3 h-3" />
+                  </a>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <Link href="/stylist" className="hover:text-primary transition-colors flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-primary" />
               Royal Stylist

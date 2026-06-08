@@ -3,12 +3,18 @@ import Image from "next/image"
 import Link from "next/link"
 import { Navbar } from "@/components/layout/Navbar"
 import { Button } from "@/components/ui/button"
-import { Sparkles, ArrowRight, ShieldCheck, Zap, Globe, Heart, ShoppingBag } from "lucide-react"
+import { Sparkles, ArrowRight, ShieldCheck, Zap, Globe, Heart, ShoppingBag, ExternalLink } from "lucide-react"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find(img => img.id === "hero-fashion")
   const categories = PlaceHolderImages.filter(img => img.id.startsWith("cat-"))
+
+  const partners = [
+    { name: "Amazon", url: "https://www.amazon.in", color: "text-[#FF9900]", icon: "A" },
+    { name: "Flipkart", url: "https://www.flipkart.com", color: "text-[#2874F0]", icon: "F" },
+    { name: "Meesho", url: "https://www.meesho.com", color: "text-[#f43397]", icon: "M" },
+  ]
 
   return (
     <div className="min-h-screen bg-background">
@@ -21,7 +27,7 @@ export default function Home() {
             src={heroImage?.imageUrl || "https://picsum.photos/seed/royal-hero/1920/1080"} 
             alt="Hero Fashion" 
             fill 
-            className="object-cover opacity-60 scale-105 animate-pulse-slow"
+            className="object-cover opacity-60 scale-105"
             priority
           />
           <div className="absolute inset-0 bg-gradient-to-r from-background via-background/40 to-transparent" />
@@ -52,8 +58,34 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Partner Marketplaces */}
+      <section className="py-12 bg-secondary/50 border-y border-white/5">
+        <div className="container mx-auto px-4">
+          <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16">
+            <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground font-bold">Featured Partners</p>
+            <div className="flex flex-wrap justify-center gap-10">
+              {partners.map((p) => (
+                <a 
+                  key={p.name} 
+                  href={p.url} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 group hover:opacity-80 transition-opacity"
+                >
+                  <div className={`w-8 h-8 rounded-lg bg-background flex items-center justify-center font-headline font-bold text-lg border border-white/5 shadow-xl ${p.color}`}>
+                    {p.icon}
+                  </div>
+                  <span className="text-white font-bold tracking-widest text-sm uppercase">{p.name}</span>
+                  <ExternalLink className="w-3 h-3 text-muted-foreground group-hover:text-gold transition-colors" />
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Featured Categories */}
-      <section id="categories" className="py-24 bg-secondary/30">
+      <section id="categories" className="py-24">
         <div className="container mx-auto px-4">
           <div className="flex items-end justify-between mb-12">
             <div>
@@ -92,7 +124,7 @@ export default function Home() {
       </section>
 
       {/* Trust Badges */}
-      <section className="py-20 border-y border-border">
+      <section className="py-20 border-t border-border">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
             <div className="space-y-4 flex flex-col items-center">
@@ -113,8 +145,8 @@ export default function Home() {
               <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-2">
                 <Globe className="w-8 h-8" />
               </div>
-              <h3 className="font-headline text-xl text-gold italic">Affiliate Reach</h3>
-              <p className="text-muted-foreground text-sm max-w-[250px]">Access thousands of products from partner marketplaces like Amazon and Myntra, all in one royal suite.</p>
+              <h3 className="font-headline text-xl text-gold italic">Global Reach</h3>
+              <p className="text-muted-foreground text-sm max-w-[250px]">We connect you with major marketplaces like Amazon and Flipkart for an ultimate shopping experience.</p>
             </div>
           </div>
         </div>
@@ -140,8 +172,8 @@ export default function Home() {
               <ul className="space-y-4 text-sm text-muted-foreground">
                 <li><Link href="/shop" className="hover:text-primary">New Arrivals</Link></li>
                 <li><Link href="/stylist" className="hover:text-primary">AI Stylist</Link></li>
-                <li><Link href="/affiliate" className="hover:text-primary">Global Partners</Link></li>
-                <li><Link href="/sellers" className="hover:text-primary">Become a Seller</Link></li>
+                <li><a href="https://amazon.in" target="_blank" className="hover:text-primary">Amazon Global</a></li>
+                <li><a href="https://flipkart.com" target="_blank" className="hover:text-primary">Flipkart Deals</a></li>
               </ul>
             </div>
             <div>
