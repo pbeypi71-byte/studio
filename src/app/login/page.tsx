@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -52,11 +53,9 @@ export default function LoginPage() {
       const user = userCredential.user
       const userRef = doc(db, "users", user.uid)
       
-      // Check if user exists to prevent overwriting roles if they already exist
       const userSnap = await getDoc(userRef)
       const role = user.email === ADMIN_EMAIL ? "admin" : "customer"
 
-      // Always update or set user profile with correct role
       await setDoc(userRef, {
         uid: user.uid,
         email: user.email,
@@ -72,7 +71,6 @@ export default function LoginPage() {
         description: `Welcome back, ${user.displayName || 'Your Majesty'}.`,
       })
 
-      // Navigation based on role
       setTimeout(() => {
         if (role === "admin") {
           router.push("/dashboard/admin")
@@ -188,7 +186,7 @@ export default function LoginPage() {
           <div className="max-w-md w-full p-4 rounded-xl bg-primary/5 border border-primary/10 flex items-start gap-3">
             <Info className="w-5 h-5 text-gold shrink-0 mt-0.5" />
             <div className="text-[10px] text-muted-foreground uppercase tracking-widest leading-relaxed">
-              <span className="font-bold text-gold">Admin Reminder:</span> Access with <span className="text-white">pbeypi71@gmail.com</span> for full command.
+              <span className="font-bold text-gold">Admin Credentials:</span> Use <span className="text-white">pbeypi71@gmail.com</span> with key <span className="text-white">PROYAA</span>.
             </div>
           </div>
         )}
