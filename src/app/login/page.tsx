@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { useAuth, useFirestore } from "@/firebase"
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } from "firebase/auth"
 import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore"
-import { Loader2, Lock, Mail, Sparkles, Info, CheckCircle2 } from "lucide-react"
+import { Loader2, Lock, Mail, Sparkles, Info, CheckCircle2, AlertCircle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
 export default function LoginPage() {
@@ -21,6 +21,7 @@ export default function LoginPage() {
   const [name, setName] = useState("")
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
+  const [authError, setAuthError] = useState<string | null>(null)
   
   const auth = useAuth()
   const db = useFirestore()
@@ -31,6 +32,8 @@ export default function LoginPage() {
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault()
+    setAuthError(null)
+
     if (!auth || !db) {
       toast({
         variant: "destructive",
@@ -67,8 +70,8 @@ export default function LoginPage() {
 
       setSuccess(true)
       toast({
-        title: "Login Successful",
-        description: `Welcome back, ${user.displayName || 'Your Majesty'}.`,
+        title: "Access Granted",
+        description: `Welcome to the Royal domain, ${user.displayName || 'Your Majesty'}.`,
       })
 
       setTimeout(() => {
@@ -77,14 +80,19 @@ export default function LoginPage() {
         } else {
           router.push("/dashboard/customer")
         }
-      }, 800)
+      }, 1000)
 
     } catch (error: any) {
       console.error(error)
+      let message = "Please check your credentials."
+      if (error.code === 'auth/invalid-credential') {
+        message = "Invalid key or identity. If this is your first time, please use 'Begin Journey' to register."
+      }
+      setAuthError(message)
       toast({
         variant: "destructive",
         title: "Authentication Failed",
-        description: error.message || "Please check your credentials.",
+        description: message,
       })
     } finally {
       setLoading(false)
@@ -97,12 +105,12 @@ export default function LoginPage() {
       <main className="container mx-auto px-4 py-20 flex flex-col items-center">
         <Card className="w-full max-w-md bg-secondary/30 border-white/5 glass-morphism mb-6 overflow-hidden relative">
           {success && (
-            <div className="absolute inset-0 z-50 bg-background/90 backdrop-blur-sm flex flex-col items-center justify-center animate-in fade-in duration-300">
-              <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mb-4">
-                <CheckCircle2 className="w-10 h-10 text-green-500 animate-bounce" />
+            <div className="absolute inset-0 z-50 bg-background/95 backdrop-blur-md flex flex-col items-center justify-center animate-in fade-in duration-500">
+              <div className="w-20 h-20 rounded-full gold-gradient flex items-center justify-center mb-6 shadow-2xl shadow-primary/40">
+                <CheckCircle2 className="w-12 h-12 text-background animate-pulse" />
               </div>
-              <h2 className="font-headline text-2xl text-white italic">Access Granted</h2>
-              <p className="text-muted-foreground uppercase tracking-widest text-[10px] mt-2">Entering your royal domain...</p>
+              <h2 className="font-headline text-3xl text-white italic">Access Granted</h2>
+              <p className="text-gold uppercase tracking-[0.3em] text-[10px] mt-4 font-bold">Summoning your dashboard...</p>
             </div>
           )}
           
@@ -124,7 +132,7 @@ export default function LoginPage() {
                   <Label htmlFor="name" className="text-xs uppercase tracking-widest text-muted-foreground">Full Name</Label>
                   <Input 
                     id="name"
-                    placeholder="Your Name" 
+                    placeholder="Your Majesty's Name" 
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="bg-background border-white/10"
@@ -162,9 +170,17 @@ export default function LoginPage() {
                   />
                 </div>
               </div>
+
+              {authError && (
+                <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <p>{authError}</p>
+                </div>
+              )}
+
               <Button 
                 type="submit" 
-                className="w-full gold-gradient text-background font-bold h-12 rounded-xl mt-4"
+                className="w-full gold-gradient text-background font-bold h-12 rounded-xl mt-4 hover:scale-[1.02] transition-transform"
                 disabled={loading || success}
               >
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (isLogin ? "Sign In" : "Begin Journey")}
@@ -173,7 +189,7 @@ export default function LoginPage() {
                 <button 
                   type="button"
                   onClick={() => setIsLogin(!isLogin)}
-                  className="text-xs text-muted-foreground hover:text-gold transition-colors"
+                  className="text-xs text-muted-foreground hover:text-gold transition-colors underline underline-offset-4"
                 >
                   {isLogin ? "New to Royal Bazzaar? Create account" : "Already have a title? Sign in"}
                 </button>
@@ -186,7 +202,7 @@ export default function LoginPage() {
           <div className="max-w-md w-full p-4 rounded-xl bg-primary/5 border border-primary/10 flex items-start gap-3">
             <Info className="w-5 h-5 text-gold shrink-0 mt-0.5" />
             <div className="text-[10px] text-muted-foreground uppercase tracking-widest leading-relaxed">
-              <span className="font-bold text-gold">Admin Credentials:</span> Use <span className="text-white">pbeypi71@gmail.com</span> with key <span className="text-white">PROYAA</span>.
+              <span className="font-bold text-gold">Admin Reminder:</span> Use <span className="text-white">pbeypi71@gmail.com</span> with key <span className="text-white">PROYAA</span>. If you haven't registered this account yet, please use <span className="text-gold underline">Begin Journey</span> above first.
             </div>
           </div>
         )}
