@@ -19,6 +19,9 @@ import {
 import Image from "next/image"
 import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
+import { useFirestore, useUser } from "@/firebase"
+import { collection, addDoc, serverTimestamp } from "firebase/firestore"
+import { useRouter } from "next/navigation"
 
 interface CartItem {
   id: string
@@ -32,7 +35,11 @@ interface CartItem {
 export default function CartPage() {
   const [items, setItems] = useState<CartItem[]>([])
   const [savedItems, setSavedItems] = useState<CartItem[]>([])
+  const [isCheckingOut, setIsCheckingOut] = useState(false)
   const { toast } = useToast()
+  const { user } = useUser()
+  const db = useFirestore()
+  const router = useRouter()
 
   useEffect(() => {
     const cart = JSON.parse(localStorage.getItem('royal_cart') || '[]')
@@ -88,6 +95,61 @@ export default function CartPage() {
       title: "Moved to Cart",
       description: "Treasure is back in your collection."
     })
+  }
+
+  const handleCheckout = async () => {
+    if (!user) {
+      toast({
+        title: "Identification Required",
+        description: "Please sign in to complete your royal acquisition.",
+        variant: "destructive"
+      })
+      router.push("/login")
+      return
+    }
+
+    if (!db || items.length === 0) return
+
+    setIsCheckingOut(true)
+    const total = items.reduce((acc, item) => acc + (item.price * item.quantity), 0)
+
+    const orderData = {
+      customerId: user.uid,
+      customerName: user.displayName || "Royal Guest",
+      customerEmail: user.email,
+      items: items.map(i => ({
+        productId: i.id,
+        name: i.name,
+        price: i.price,
+        quantity: i.quantity,
+        imageUrl: i.imageUrl
+      })),
+      totalAmount: total,
+      status: "pending",
+      createdAt: serverTimestamp(),
+      tracking: [
+        { status: "pending", timestamp: new Date().toISOString(), label: "Order Placed" }
+      ]
+    }
+
+    try {
+      await addDoc(collection(db, "orders"), orderData)
+      toast({
+        title: "Order Dispatched",
+        description: "Your treasures have been reserved in our system.",
+      })
+      saveCart([])
+      router.push("/dashboard/customer")
+    } catch (error) {
+      console.error(error)
+      toast({
+        title: "Checkout Error",
+        description: "The bazaar is currently busy. Please try again.",
+        variant: "destructive"
+      })
+    } finally {
+      setIsCheckingOut(false)
+    }
   }
 
   const total = items.reduce((acc, item) => acc + (item.price * item.quantity), 0)
@@ -231,8 +293,12 @@ export default function CartPage() {
                     <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Total Amount</p>
                     <p className="text-3xl font-headline text-gold italic">₹{total}</p>
                   </div>
-                  <Button className="gold-gradient text-background font-bold px-8 h-12 rounded-full group" disabled={items.length === 0}>
-                    Checkout <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                  <Button 
+                    className="gold-gradient text-background font-bold px-8 h-12 rounded-full group" 
+                    disabled={items.length === 0 || isCheckingOut}
+                    onClick={handleCheckout}
+                  >
+                    {isCheckingOut ? "Processing..." : "Checkout"} <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
                   </Button>
                 </div>
               </CardContent>

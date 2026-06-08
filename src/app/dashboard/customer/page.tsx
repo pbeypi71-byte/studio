@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Navbar } from "@/components/layout/Navbar"
@@ -10,16 +11,21 @@ import {
   Clock,
   CheckCircle2,
   ChevronRight,
-  Wallet
+  Wallet,
+  Truck,
+  MapPin,
+  Calendar
 } from "lucide-react"
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase"
 import { collection, query, where, orderBy, doc } from "firebase/firestore"
 import { format } from "date-fns"
 import Link from "next/link"
+import { useState } from "react"
 
 export default function CustomerDashboard() {
   const { user } = useUser()
   const db = useFirestore()
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
   
   const ordersQuery = db && user ? query(
     collection(db, "orders"),
@@ -32,6 +38,26 @@ export default function CustomerDashboard() {
   const userProfileRef = db && user ? doc(db, "users", user.uid) : null
   const { data: profile } = useDoc<any>(userProfileRef)
 
+  const selectedOrder = orders?.find((o: any) => o.id === selectedOrderId)
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'delivered': return 'text-green-400 bg-green-400/10 border-green-400/20'
+      case 'shipped': return 'text-blue-400 bg-blue-400/10 border-blue-400/20'
+      case 'confirmed': return 'text-gold bg-gold/10 border-gold/20'
+      default: return 'text-muted-foreground bg-white/5 border-white/10'
+    }
+  }
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'delivered': return <CheckCircle2 className="w-5 h-5" />
+      case 'shipped': return <Truck className="w-5 h-5" />
+      case 'confirmed': return <Package className="w-5 h-5" />
+      default: return <Clock className="w-5 h-5" />
+    }
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
@@ -43,23 +69,23 @@ export default function CustomerDashboard() {
             <p className="text-muted-foreground uppercase tracking-widest text-xs mt-1">Your Royal Journey</p>
           </div>
           <div className="flex gap-4">
-            <Button variant="outline" className="border-border text-muted-foreground" asChild>
+            <Button variant="outline" className="border-white/10 text-muted-foreground hover:text-white" asChild>
               <Link href="/shop">Continue Shopping</Link>
             </Button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Order History */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-8 space-y-6">
             <div className="flex items-center justify-between">
-              <h2 className="font-headline text-2xl text-white italic">Recent Orders</h2>
+              <h2 className="font-headline text-2xl text-white italic">Order History & Tracking</h2>
               <span className="text-[10px] text-muted-foreground uppercase tracking-widest">{orders?.length || 0} Total Orders</span>
             </div>
 
             {loading ? (
               <div className="space-y-4">
-                <div className="h-24 bg-white/5 rounded-2xl" />
+                {[1, 2, 3].map(i => <div key={i} className="h-24 bg-white/5 rounded-2xl animate-pulse" />)}
               </div>
             ) : orders?.length === 0 ? (
               <Card className="bg-secondary/30 border-white/5 border-dashed py-12 text-center">
@@ -70,42 +96,105 @@ export default function CustomerDashboard() {
                 </Button>
               </Card>
             ) : (
-              <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-4">
                 {orders?.map((order: any) => (
-                  <Card key={order.id} className="bg-secondary/30 border-white/5 hover:border-white/10 transition-all">
-                    <CardContent className="p-6 flex flex-col md:flex-row justify-between items-center gap-6">
-                      <div className="flex items-center gap-6">
-                        <div className={`p-3 rounded-full ${
-                          order.status === 'confirmed' ? 'bg-green-400/10 text-green-400' :
-                          order.status === 'shipped' ? 'bg-blue-400/10 text-blue-400' :
-                          'bg-gold/10 text-gold'
-                        }`}>
-                          {order.status === 'confirmed' ? <CheckCircle2 className="w-6 h-6" /> : 
-                           order.status === 'shipped' ? <Package className="w-6 h-6" /> : 
-                           <Clock className="w-6 h-6" />}
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2 mb-1">
-                            <h4 className="font-bold text-white">Order #{order.id.slice(0, 8)}</h4>
-                            <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-white/5 text-muted-foreground border border-white/10">
-                              {order.status}
-                            </span>
+                  <Card 
+                    key={order.id} 
+                    className={`bg-secondary/30 border-white/5 hover:border-gold/30 transition-all cursor-pointer ${selectedOrderId === order.id ? 'border-gold/50 bg-secondary/50' : ''}`}
+                    onClick={() => setSelectedOrderId(order.id)}
+                  >
+                    <CardContent className="p-6">
+                      <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+                        <div className="flex items-center gap-6 w-full">
+                          <div className={`p-4 rounded-full ${getStatusColor(order.status)}`}>
+                            {getStatusIcon(order.status)}
                           </div>
-                          <p className="text-xs text-muted-foreground">
-                            {order.items.length} item{order.items.length > 1 ? 's' : ''} &bull; 
-                            {order.createdAt ? format(order.createdAt.toDate(), 'MMM dd, yyyy') : 'Recently'}
-                          </p>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 mb-1">
+                              <h4 className="font-bold text-white text-lg">Order #{order.id.slice(0, 8)}</h4>
+                              <span className={`text-[10px] uppercase font-bold px-3 py-1 rounded-full border ${getStatusColor(order.status)}`}>
+                                {order.status}
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+                              <div className="flex items-center gap-1">
+                                <Calendar className="w-3 h-3" /> 
+                                {order.createdAt ? format(order.createdAt.toDate(), 'PPP p') : 'Just now'}
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <Package className="w-3 h-3" />
+                                {order.items.length} Treasure{order.items.length > 1 ? 's' : ''}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right flex items-center gap-6">
+                          <div>
+                            <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Value</p>
+                            <p className="text-2xl font-headline text-gold italic">₹{order.totalAmount}</p>
+                          </div>
+                          <ChevronRight className={`w-5 h-5 text-muted-foreground transition-transform ${selectedOrderId === order.id ? 'rotate-90 text-gold' : ''}`} />
                         </div>
                       </div>
-                      <div className="text-right flex items-center gap-6">
-                        <div>
-                          <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Total</p>
-                          <p className="text-xl font-headline text-gold italic">₹{order.totalAmount}</p>
+
+                      {/* Expanded Tracking Detail */}
+                      {selectedOrderId === order.id && (
+                        <div className="mt-8 pt-8 border-t border-white/5 animate-in slide-in-from-top-4 duration-300">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                            <div className="space-y-6">
+                              <h5 className="text-xs uppercase tracking-widest font-bold text-white">Imperial Tracking Timeline</h5>
+                              <div className="relative pl-8 space-y-8 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-0.5 before:bg-white/5">
+                                {['pending', 'confirmed', 'shipped', 'delivered'].map((step, idx) => {
+                                  const isActive = order.status === step || 
+                                    (order.status === 'delivered') ||
+                                    (order.status === 'shipped' && ['pending', 'confirmed', 'shipped'].includes(step)) ||
+                                    (order.status === 'confirmed' && ['pending', 'confirmed'].includes(step));
+                                  
+                                  const stepData = order.tracking?.find((t: any) => t.status === step);
+
+                                  return (
+                                    <div key={step} className="relative">
+                                      <div className={`absolute -left-[29px] w-6 h-6 rounded-full border-4 border-background z-10 flex items-center justify-center ${isActive ? 'bg-gold border-gold/20' : 'bg-secondary border-white/5'}`}>
+                                        {isActive && <CheckCircle2 className="w-3 h-3 text-background" />}
+                                      </div>
+                                      <div>
+                                        <p className={`text-sm font-bold uppercase tracking-tight ${isActive ? 'text-white' : 'text-muted-foreground'}`}>{step}</p>
+                                        <p className="text-[10px] text-muted-foreground">
+                                          {stepData ? format(new Date(stepData.timestamp), 'MMM dd, yyyy • p') : 'Awaiting status update'}
+                                        </p>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+
+                            <div className="space-y-6">
+                              <h5 className="text-xs uppercase tracking-widest font-bold text-white">Acquired Treasures</h5>
+                              <div className="space-y-3">
+                                {order.items.map((item: any, idx: number) => (
+                                  <div key={idx} className="flex items-center gap-4 p-3 bg-white/5 rounded-xl">
+                                    <div className="relative w-12 h-12 rounded-lg overflow-hidden shrink-0">
+                                      <Image src={item.imageUrl} alt={item.name} fill className="object-cover" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                      <p className="text-sm font-bold text-white truncate">{item.name}</p>
+                                      <p className="text-xs text-muted-foreground">Qty: {item.quantity} • ₹{item.price}</p>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                              <div className="p-4 bg-gold/5 border border-gold/10 rounded-2xl flex items-center gap-3">
+                                <MapPin className="w-5 h-5 text-gold shrink-0" />
+                                <div>
+                                  <p className="text-[10px] uppercase font-bold text-gold">Delivery Address</p>
+                                  <p className="text-xs text-muted-foreground">Imperial Residence, Primary Address on File</p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
                         </div>
-                        <Button variant="ghost" size="icon" className="text-muted-foreground">
-                          <ChevronRight className="w-5 h-5" />
-                        </Button>
-                      </div>
+                      )}
                     </CardContent>
                   </Card>
                 ))}
@@ -114,34 +203,41 @@ export default function CustomerDashboard() {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-8">
-            <Card className="bg-secondary/30 border-white/5 overflow-hidden">
+          <div className="lg:col-span-4 space-y-8">
+            <Card className="bg-secondary/30 border-white/5 overflow-hidden glass-morphism">
               <CardHeader className="pb-4">
-                <CardTitle className="font-headline text-xl italic text-white">Royal Wallet</CardTitle>
+                <CardTitle className="font-headline text-2xl italic text-white flex items-center gap-2">
+                  <Wallet className="w-6 h-6 text-gold" />
+                  Royal Treasury
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                <div className="flex items-center gap-4 p-4 rounded-2xl bg-primary/5 border border-primary/10">
-                  <Wallet className="w-8 h-8 text-gold" />
-                  <div>
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Available Balance</p>
-                    <p className="text-3xl font-headline text-white italic">₹{profile?.walletBalance?.toLocaleString() || '0.00'}</p>
-                  </div>
+                <div className="p-6 rounded-3xl bg-primary/5 border border-primary/10 text-center">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-2">Imperial Balance</p>
+                  <p className="text-5xl font-headline text-white italic">₹{profile?.walletBalance?.toLocaleString() || '0.00'}</p>
+                  <Button variant="link" className="text-gold text-[10px] uppercase font-bold mt-4 tracking-widest" asChild>
+                    <Link href="/wallet">Access Full Wallet</Link>
+                  </Button>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="bg-secondary/30 border-white/5">
+            <Card className="bg-secondary/30 border-white/5 glass-morphism">
               <CardHeader>
-                <CardTitle className="font-headline text-lg italic text-white">Account Perks</CardTitle>
+                <CardTitle className="font-headline text-lg italic text-white">Noble Assistance</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex gap-3 text-sm text-muted-foreground">
-                  <div className="w-2 h-2 rounded-full bg-gold mt-1.5 shrink-0" />
-                  <p>Free royal delivery on orders over ₹10,000.</p>
+                <div className="flex gap-4 p-4 bg-white/5 rounded-2xl border border-white/5">
+                  <Clock className="w-5 h-5 text-gold shrink-0" />
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    Orders are processed within <span className="text-white">24 royal hours</span>.
+                  </p>
                 </div>
-                <div className="flex gap-3 text-sm text-muted-foreground">
-                  <div className="w-2 h-2 rounded-full bg-gold mt-1.5 shrink-0" />
-                  <p>Access to AI Stylist concierge services.</p>
+                <div className="p-4 text-center">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-widest mb-3">Questions about tracking?</p>
+                  <Button variant="outline" className="w-full border-white/10 text-[10px] uppercase font-bold h-10 tracking-widest" asChild>
+                    <Link href="/contact">Imperial Concierge</Link>
+                  </Button>
                 </div>
               </CardContent>
             </Card>
