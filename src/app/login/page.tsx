@@ -13,6 +13,8 @@ import { signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfi
 import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore"
 import { Loader2, Lock, Mail, Sparkles, Info, CheckCircle2, AlertCircle, UserPlus, LogIn } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { errorEmitter } from "@/firebase/error-emitter"
+import { FirestorePermissionError } from "@/firebase/errors"
 
 export default function LoginPage() {
   const [isLogin, setIsLogin] = useState(true)
@@ -50,7 +52,7 @@ export default function LoginPage() {
         // Sign In Flow
         userCredential = await signInWithEmailAndPassword(auth, email, password)
       } else {
-        // Sign Up (Begin Journey) Flow
+        // Signup Flow
         userCredential = await createUserWithEmailAndPassword(auth, email, password)
         await updateProfile(userCredential.user, { displayName: name || "Royal Member" })
       }
@@ -59,22 +61,28 @@ export default function LoginPage() {
       const role = user.email === ADMIN_EMAIL ? "admin" : "customer"
       const userRef = doc(db, "users", user.uid)
       
-      // Fetch or create profile
-      const userSnap = await getDoc(userRef)
-      
-      // Ensure profile exists in Firestore
-      await setDoc(userRef, {
+      // Update/Create Profile Data
+      const profileData = {
         uid: user.uid,
         email: user.email,
         displayName: user.displayName || name || "Royal Guest",
         role: role,
         updatedAt: serverTimestamp(),
-        ...(userSnap.exists() ? {} : { 
-          walletBalance: 0, 
-          createdAt: serverTimestamp(),
-          status: "active" 
+        walletBalance: 0,
+        status: "active",
+        createdAt: serverTimestamp()
+      }
+
+      // Non-blocking setDoc call with proper error handling architecture
+      setDoc(userRef, profileData, { merge: true })
+        .catch(async (err) => {
+          const permissionError = new FirestorePermissionError({
+            path: userRef.path,
+            operation: "write",
+            requestResourceData: profileData
+          })
+          errorEmitter.emit("permission-error", permissionError)
         })
-      }, { merge: true })
 
       setSuccess(true)
       toast({
@@ -175,7 +183,7 @@ export default function LoginPage() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password" class="text-xs uppercase tracking-widest text-muted-foreground">Security Key</Label>
+                <Label htmlFor="password" className="text-xs uppercase tracking-widest text-muted-foreground">Security Key</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                   <Input 
