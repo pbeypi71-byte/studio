@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Navbar } from "@/components/layout/Navbar"
@@ -12,10 +11,12 @@ import {
   CreditCard,
   Banknote,
   ShieldCheck,
-  Clock
+  Clock,
+  Mail
 } from "lucide-react"
 import { useUser, useFirestore, useDoc } from "@/firebase"
 import { doc } from "firebase/firestore"
+import Link from "next/link"
 
 export default function WalletPage() {
   const { user, loading: userLoading } = useUser()
@@ -117,11 +118,23 @@ export default function WalletPage() {
               </CardContent>
             </Card>
 
-            <div className="p-6 rounded-2xl bg-secondary/50 border border-white/5 flex flex-col items-center text-center space-y-4">
-              <Banknote className="w-10 h-10 text-muted-foreground opacity-30" />
-              <p className="text-xs text-muted-foreground">Contact our royal concierge for balance queries.</p>
-              <Button variant="link" className="text-gold text-xs uppercase tracking-widest font-bold">Support</Button>
-            </div>
+            <Card className="bg-secondary/30 border-white/5">
+              <CardHeader>
+                <CardTitle className="font-headline text-xl italic text-white">Imperial Support</CardTitle>
+              </CardHeader>
+              <CardContent className="text-center space-y-4">
+                <div className="mx-auto w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center text-primary">
+                  <Mail className="w-6 h-6" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">Contact our royal concierge at</p>
+                  <p className="text-sm font-bold text-white">royal@gmail.com</p>
+                </div>
+                <Button variant="outline" className="w-full border-gold text-gold text-[10px] uppercase tracking-widest font-bold" asChild>
+                  <Link href="/contact">Full Support Center</Link>
+                </Button>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </main>

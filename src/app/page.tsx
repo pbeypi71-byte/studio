@@ -1,9 +1,8 @@
-
 import Image from "next/image"
 import Link from "next/link"
 import { Navbar } from "@/components/layout/Navbar"
 import { Button } from "@/components/ui/button"
-import { Sparkles, ArrowRight, ShieldCheck, Zap, Globe, Heart, ShoppingBag, ExternalLink } from "lucide-react"
+import { Sparkles, ArrowRight, ShieldCheck, Zap, Globe, Heart, ShoppingBag, ExternalLink, Mail } from "lucide-react"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 
 export default function Home() {
@@ -200,6 +199,9 @@ export default function Home() {
               <p className="text-sm text-muted-foreground leading-relaxed">
                 The ultimate destination for luxury fashion and elite marketplace experiences. Curating beauty, one stitch at a time.
               </p>
+              <div className="flex items-center gap-2 text-gold text-xs font-bold uppercase tracking-widest">
+                <Mail className="w-4 h-4" /> royal@gmail.com
+              </div>
             </div>
             <div>
               <h4 className="font-headline text-white mb-6 italic">Navigation</h4>
@@ -214,9 +216,9 @@ export default function Home() {
               <h4 className="font-headline text-white mb-6 italic">Support</h4>
               <ul className="space-y-4 text-sm text-muted-foreground">
                 <li><Link href="/contact" className="hover:text-primary">Contact Us</Link></li>
+                <li><Link href="/contact" className="hover:text-primary">Provide Feedback</Link></li>
                 <li><Link href="/faq" className="hover:text-primary">FAQs</Link></li>
                 <li><Link href="/shipping" className="hover:text-primary">Shipping Policy</Link></li>
-                <li><Link href="/returns" className="hover:text-primary">Return Center</Link></li>
               </ul>
             </div>
             <div className="space-y-6">
