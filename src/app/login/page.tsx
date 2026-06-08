@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react"
@@ -11,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { useAuth, useFirestore } from "@/firebase"
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } from "firebase/auth"
 import { doc, setDoc, getDoc } from "firebase/firestore"
-import { Loader2, Lock, Mail, Sparkles, Info } from "lucide-react"
+import { Loader2, Lock, Mail, Sparkles, Info, CheckCircle2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
 export default function LoginPage() {
@@ -20,6 +19,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("")
   const [name, setName] = useState("")
   const [loading, setLoading] = useState(false)
+  const [success, setSuccess] = useState(false)
   
   const auth = useAuth()
   const db = useFirestore()
@@ -60,21 +60,26 @@ export default function LoginPage() {
         }, { merge: true })
       }
 
+      setSuccess(true)
       toast({
-        title: "Access Granted",
-        description: `Welcome to your royal domain, ${user.displayName || 'Your Majesty'}.`,
+        title: "Login Successful",
+        description: `Welcome back to Royal Bazzaar, ${user.displayName || 'Your Majesty'}.`,
       })
 
-      if (role === "admin") {
-        router.push("/dashboard/admin")
-      } else {
-        router.push("/dashboard/customer")
-      }
+      // Short delay for the success state to be visible
+      setTimeout(() => {
+        if (role === "admin") {
+          router.push("/dashboard/admin")
+        } else {
+          router.push("/dashboard/customer")
+        }
+      }, 1000)
+
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Access Denied",
-        description: error.message || "The gates remain closed. Please verify your credentials.",
+        title: "Authentication Failed",
+        description: error.message || "Please check your credentials and try again.",
       })
     } finally {
       setLoading(false)
@@ -85,7 +90,17 @@ export default function LoginPage() {
     <div className="min-h-screen bg-background">
       <Navbar />
       <main className="container mx-auto px-4 py-20 flex flex-col items-center">
-        <Card className="w-full max-w-md bg-secondary/30 border-white/5 glass-morphism mb-6">
+        <Card className="w-full max-w-md bg-secondary/30 border-white/5 glass-morphism mb-6 overflow-hidden relative">
+          {success && (
+            <div className="absolute inset-0 z-50 bg-background/90 backdrop-blur-sm flex flex-col items-center justify-center animate-in fade-in duration-300">
+              <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mb-4">
+                <CheckCircle2 className="w-10 h-10 text-green-500 animate-bounce" />
+              </div>
+              <h2 className="font-headline text-2xl text-white italic">Access Granted</h2>
+              <p className="text-muted-foreground uppercase tracking-widest text-[10px] mt-2">Entering your royal domain...</p>
+            </div>
+          )}
+          
           <CardHeader className="text-center space-y-2">
             <div className="mx-auto w-12 h-12 gold-gradient rounded-full flex items-center justify-center mb-2 shadow-lg shadow-primary/20">
               <Sparkles className="text-background w-6 h-6" />
@@ -101,7 +116,7 @@ export default function LoginPage() {
             <form onSubmit={handleAuth} className="space-y-4">
               {!isLogin && (
                 <div className="space-y-2">
-                  <Label htmlFor="name">Full Name</Label>
+                  <Label htmlFor="name" className="text-xs uppercase tracking-widest text-muted-foreground">Full Name</Label>
                   <Input 
                     id="name"
                     placeholder="Your Name" 
@@ -113,7 +128,7 @@ export default function LoginPage() {
                 </div>
               )}
               <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
+                <Label htmlFor="email" className="text-xs uppercase tracking-widest text-muted-foreground">Email Address</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                   <Input 
@@ -128,7 +143,7 @@ export default function LoginPage() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Security Key</Label>
+                <Label htmlFor="password" id="password-label" className="text-xs uppercase tracking-widest text-muted-foreground">Security Key</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
                   <Input 
@@ -144,10 +159,10 @@ export default function LoginPage() {
               </div>
               <Button 
                 type="submit" 
-                className="w-full gold-gradient text-background font-bold h-12 rounded-xl"
-                disabled={loading}
+                className="w-full gold-gradient text-background font-bold h-12 rounded-xl mt-4"
+                disabled={loading || success}
               >
-                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (isLogin ? "Enter Marketplace" : "Begin Journey")}
+                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (isLogin ? "Sign In Successfully" : "Begin Journey")}
               </Button>
               <div className="text-center pt-4">
                 <button 
@@ -166,7 +181,7 @@ export default function LoginPage() {
           <div className="max-w-md w-full p-4 rounded-xl bg-primary/5 border border-primary/10 flex items-start gap-3">
             <Info className="w-5 h-5 text-gold shrink-0 mt-0.5" />
             <div className="text-[10px] text-muted-foreground uppercase tracking-widest leading-relaxed">
-              <span className="font-bold text-gold">Admin Notice:</span> Use your primary credentials <span className="text-white">pbeypi71@gmail.com</span> with your designated password to access inventory control.
+              <span className="font-bold text-gold">Admin Reminder:</span> Accessing with <span className="text-white">pbeypi71@gmail.com</span> will grant you full marketplace command.
             </div>
           </div>
         )}
